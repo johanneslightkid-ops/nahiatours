@@ -113,6 +113,27 @@ const buildResourceKey = (resource: string, locale?: string) => {
  */
 const EMPTY_WHEN_UNSET = new Set(['social-api-settings', 'ai-settings', 'payment-config-public', 'image-catalog']);
 
+/**
+ * Records that hold credentials: provider API keys, account ids, social
+ * tokens. They used to be served to anyone who asked, which put every saved
+ * key one unauthenticated GET away from the internet. Now only a request that
+ * carries the admin password gets the values; everybody else gets the same
+ * shape with every secret blanked, so nothing that reads the structure breaks.
+ */
+const SECRET_RESOURCES = new Set(['ai-settings', 'social-api-settings']);
+const SECRET_FIELD = /key|token|secret|password|accountid/i;
+
+const redactSecrets = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(redactSecrets);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).map(([field, inner]) => [
+      field,
+      SECRET_FIELD.test(field) && typeof inner === 'string' ? '' : redactSecrets(inner),
+    ])
+  );
+};
+
 /** Content that is better read in English than not at all. */
 const FALLBACK_TO_ENGLISH = new Set([
   'tours',
@@ -333,6 +354,18 @@ export async function onRequest(context: { request: Request; env: Record<string,
           });
         }
         return createErrorResponse(`Data for resource '${resource}' not found.`, 404);
+      }
+      if (SECRET_RESOURCES.has(key)) {
+        const auth = await verifyAdminRequest(env, request);
+        return new Response(JSON.stringify(auth.ok ? data : redactSecrets(data)), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            // Never cached anywhere: the admin's copy carries the keys.
+            'Cache-Control': 'private, no-store',
+            'X-Data-Source': auth.ok ? source : `${source}; redacted`,
+          },
+        });
       }
       return new Response(JSON.stringify(data), {
         status: 200,
