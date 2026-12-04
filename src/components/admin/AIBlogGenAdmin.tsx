@@ -605,7 +605,7 @@ const AIBlogGenAdmin: React.FC = () => {
   const batchWithinLimit = plannedArticleCount <= MAX_BATCH_ARTICLES;
 
   const providerLabel = aiSettings
-    ? { cloudflare: 'Cloudflare Workers AI', gemini: 'Google Gemini', openrouter: 'OpenRouter' }[
+    ? { cloudflare: 'Cloudflare Workers AI', gemini: 'Google Gemini', openrouter: 'OpenRouter', openai: 'ChatGPT (OpenAI)' }[
         aiSettings.activeProvider
       ]
     : '…';

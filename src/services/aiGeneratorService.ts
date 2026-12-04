@@ -285,6 +285,10 @@ const modelGuidance = (settings: AISettings): string => {
     return 'MODEL NOTE: Keep private reasoning private. Return only the finished article in the exact requested structure; ' +
       'do not add analysis, a plan, or commentary.';
   }
+  if (provider === 'openai') {
+    return 'MODEL NOTE: Write like a seasoned magazine travel writer: specific, warm, unhurried. ' +
+      'Follow the requested structure and output labels exactly and return only the finished article.';
+  }
   if (provider === 'gemini') {
     return 'MODEL NOTE: Treat the output format and section order as strict requirements. ' +
       'Do not add preambles, explanations, or facts beyond the supplied material.';
@@ -639,7 +643,7 @@ export const probeProvider = async (
 
 /** One provider, and whether this deployment could actually call it. */
 export interface ProviderStatus {
-  provider: 'cloudflare' | 'gemini' | 'openrouter';
+  provider: 'cloudflare' | 'gemini' | 'openrouter' | 'openai';
   usable: boolean;
   hasKey: boolean;
   model: string;

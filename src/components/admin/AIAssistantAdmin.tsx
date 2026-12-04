@@ -5,9 +5,17 @@ import {
   getAISettings,
   saveAISettings,
   fetchModels,
-  AIModel
+  AIModel,
+  AIProviderId
 } from '../../services/aiSettingsService';
 import { probeProvider } from '../../services/aiGeneratorService';
+
+const PROVIDER_LABEL: Record<AIProviderId, string> = {
+  openai: 'ChatGPT',
+  gemini: 'Gemini',
+  cloudflare: 'Cloudflare',
+  openrouter: 'OpenRouter',
+};
 
 const AIAssistantAdmin: React.FC = () => {
   const [settings, setSettings] = useState<AISettings | null>(null);
@@ -18,11 +26,13 @@ const AIAssistantAdmin: React.FC = () => {
   const [geminiModels, setGeminiModels] = useState<AIModel[]>([]);
   const [cloudflareModels, setCloudflareModels] = useState<AIModel[]>([]);
   const [openRouterModels, setOpenRouterModels] = useState<AIModel[]>([]);
+  const [openAIModels, setOpenAIModels] = useState<AIModel[]>([]);
 
   // Loading states for models
   const [loadingGemini, setLoadingGemini] = useState(false);
   const [loadingCloudflare, setLoadingCloudflare] = useState(false);
   const [loadingOpenRouter, setLoadingOpenRouter] = useState(false);
+  const [loadingOpenAI, setLoadingOpenAI] = useState(false);
 
   /** Result of the last "test this provider" round trip. */
   const [probe, setProbe] = useState<{
@@ -44,6 +54,7 @@ const AIAssistantAdmin: React.FC = () => {
     // The OpenRouter catalog is public; show DeepSeek and Qwen choices before
     // the operator has entered a key.
     loadModels('openrouter', data);
+    loadModels('openai', data);
   };
 
   /**
@@ -54,11 +65,19 @@ const AIAssistantAdmin: React.FC = () => {
    * api.cloudflare.com refuses cross-origin anyway. `settings` goes along so a
    * key that has been typed but not yet saved can still list its models.
    */
-  const loadModels = async (provider: 'gemini' | 'cloudflare' | 'openrouter', current?: AISettings) => {
-    const setLoading =
-      provider === 'gemini' ? setLoadingGemini : provider === 'cloudflare' ? setLoadingCloudflare : setLoadingOpenRouter;
-    const setList =
-      provider === 'gemini' ? setGeminiModels : provider === 'cloudflare' ? setCloudflareModels : setOpenRouterModels;
+  const loadModels = async (provider: AIProviderId, current?: AISettings) => {
+    const setLoading = {
+      gemini: setLoadingGemini,
+      cloudflare: setLoadingCloudflare,
+      openrouter: setLoadingOpenRouter,
+      openai: setLoadingOpenAI,
+    }[provider];
+    const setList = {
+      gemini: setGeminiModels,
+      cloudflare: setCloudflareModels,
+      openrouter: setOpenRouterModels,
+      openai: setOpenAIModels,
+    }[provider];
 
     setLoading(true);
     setList(await fetchModels(provider, current ?? settings ?? undefined));
@@ -66,7 +85,7 @@ const AIAssistantAdmin: React.FC = () => {
   };
 
   /** Prove a provider answers, and show exactly why when it does not. */
-  const testProvider = async (provider: 'gemini' | 'cloudflare' | 'openrouter') => {
+  const testProvider = async (provider: AIProviderId) => {
     if (!settings) return;
     setProbe({ provider, state: 'running', message: 'Probando…' });
     try {
@@ -98,6 +117,7 @@ const AIAssistantAdmin: React.FC = () => {
       loadModels('cloudflare', settings);
       if (settings.gemini.apiKey) loadModels('gemini', settings);
       loadModels('openrouter', settings);
+      loadModels('openai', settings);
     } catch (error) {
       console.error('No se pudo guardar', error);
     } finally {
@@ -141,15 +161,15 @@ const AIAssistantAdmin: React.FC = () => {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid lg:grid-cols-2 2xl:grid-cols-4 gap-6">
         {/* Active Provider Selection */}
-        <div className="lg:col-span-3 bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex flex-col md:flex-row items-center gap-6">
+        <div className="lg:col-span-2 2xl:col-span-4 bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex flex-col md:flex-row items-center gap-6">
           <div>
             <h3 className="text-xl font-bold text-ink">Proveedor de IA activo</h3>
             <p className="text-sm text-ink-light">Elige qué proveedor usar para generar el blog y otras tareas de IA.</p>
           </div>
           <div className="flex-1 flex flex-wrap gap-4">
-            {(['gemini', 'cloudflare', 'openrouter'] as const).map(provider => (
+            {(['openai', 'gemini', 'cloudflare', 'openrouter'] as const).map(provider => (
               <label
                 key={provider}
                 className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${
@@ -166,10 +186,70 @@ const AIAssistantAdmin: React.FC = () => {
                   onChange={() => setSettings({ ...settings, activeProvider: provider })}
                   className="hidden"
                 />
-                <span className="capitalize">{provider}</span>
+                <span className={provider === 'openai' ? '' : 'capitalize'}>{PROVIDER_LABEL[provider]}</span>
                 {settings.activeProvider === provider && <FaCheck className="text-teal-500" />}
               </label>
             ))}
+          </div>
+        </div>
+
+        {/* ChatGPT (OpenAI) Settings */}
+        <div className={`rounded-2xl border-2 bg-jungle/10 p-6 transition-all ${settings.activeProvider === 'openai' ? 'border-jungle-dark shadow-lg' : 'border-transparent'}`}>
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="text-xl font-bold text-ink">ChatGPT</h3>
+              <p className="text-xs font-semibold text-ink-soft">OpenAI · clave propia, pago por uso</p>
+            </div>
+            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" className="rounded-full bg-white px-3 py-1 text-xs font-bold text-jungle-dark shadow-sm hover:underline">
+              Obtener clave
+            </a>
+            <button
+              type="button"
+              onClick={() => testProvider('openai')}
+              className="rounded-full border border-ink/25 px-3 py-1 text-xs font-bold text-ink-soft transition hover:border-lagoon hover:text-ink"
+            >
+              Probar
+            </button>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="openai-key" className="mb-2 block text-sm font-semibold text-ink">Clave de API</label>
+              <div className="relative">
+                <FaKey className="absolute left-3 top-3 text-ink-light" aria-hidden />
+                <input
+                  id="openai-key"
+                  type="password"
+                  autoComplete="off"
+                  value={settings.openai.apiKey}
+                  onChange={e => setSettings({ ...settings, openai: { ...settings.openai, apiKey: e.target.value } })}
+                  placeholder="sk-proj-..."
+                  className="w-full rounded-lg border-none py-2 pl-10 pr-4 shadow-sm focus:ring-2 focus:ring-jungle"
+                />
+              </div>
+              <p className="mt-2 text-xs text-ink-soft">
+                La clave se guarda en el servidor y nunca se envía al navegador de los visitantes.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="openai-model" className="mb-2 block text-sm font-semibold text-ink">
+                Modelo seleccionado
+                {loadingOpenAI && <span className="ml-2 animate-pulse text-xs font-normal text-jungle-dark">Buscando...</span>}
+              </label>
+              <select
+                id="openai-model"
+                value={settings.openai.selectedModel}
+                onChange={e => setSettings({ ...settings, openai: { ...settings.openai, selectedModel: e.target.value } })}
+                className="w-full rounded-lg border-none px-4 py-2 shadow-sm focus:ring-2 focus:ring-jungle"
+              >
+                {!openAIModels.some(m => m.id === settings.openai.selectedModel) && (
+                  <option value={settings.openai.selectedModel}>{settings.openai.selectedModel}</option>
+                )}
+                {openAIModels.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+              <p className="mt-2 text-xs text-ink-soft">
+                gpt-4.1-mini escribe muy bien y cuesta céntimos por artículo. Guarda la clave para ver todos los modelos de tu cuenta.
+              </p>
+            </div>
           </div>
         </div>
 

@@ -1,5 +1,7 @@
 import { ApiError, apiGet, apiPost, apiPut } from './apiClient';
 
+export type AIProviderId = 'gemini' | 'cloudflare' | 'openrouter' | 'openai';
+
 export interface AIProviderSettings {
   apiKey: string;
   accountId?: string; // used for Cloudflare
@@ -10,7 +12,9 @@ export interface AISettings {
   gemini: AIProviderSettings;
   cloudflare: AIProviderSettings;
   openrouter: AIProviderSettings;
-  activeProvider: 'gemini' | 'cloudflare' | 'openrouter';
+  /** ChatGPT, through OpenAI's API with the operator's own key. */
+  openai: AIProviderSettings;
+  activeProvider: AIProviderId;
 }
 
 /**
@@ -28,6 +32,7 @@ const defaultAISettings: AISettings = {
   gemini: { apiKey: '', selectedModel: 'gemini-2.5-flash' },
   cloudflare: { apiKey: '', accountId: '', selectedModel: '@cf/meta/llama-3.1-8b-instruct-fp8' },
   openrouter: { apiKey: '', selectedModel: 'google/gemma-4-31b-it:free' },
+  openai: { apiKey: '', selectedModel: 'gpt-4.1-mini' },
   activeProvider: 'openrouter',
 };
 
@@ -57,11 +62,12 @@ const normalizeAISettings = (input: unknown): AISettings => {
     gemini: migrate({ ...defaultAISettings.gemini, ...(data as any).gemini }),
     cloudflare: migrate({ ...defaultAISettings.cloudflare, ...(data as any).cloudflare }),
     openrouter: migrate({ ...defaultAISettings.openrouter, ...(data as any).openrouter }),
+    openai: migrate({ ...defaultAISettings.openai, ...(data as any).openai }),
   };
 
   // Upgrade untouched prior defaults, but preserve provider choices once the
   // operator has configured credentials.
-  const hasCredentials = [settings.gemini, settings.cloudflare, settings.openrouter].some(
+  const hasCredentials = [settings.gemini, settings.cloudflare, settings.openrouter, settings.openai].some(
     (provider) => Boolean(provider.apiKey?.trim() || provider.accountId?.trim())
   );
   if (
@@ -114,7 +120,7 @@ export interface AIModel {
  * typed but not yet saved.
  */
 export const fetchModels = async (
-  provider: 'gemini' | 'cloudflare' | 'openrouter',
+  provider: AIProviderId,
   settings?: AISettings
 ): Promise<AIModel[]> => {
   try {
