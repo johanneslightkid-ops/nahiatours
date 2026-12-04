@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { localeText } from '../lib/localeText';
 import { FormattedMessage } from 'react-intl';
-import { MdTour, MdEvent, MdExpandMore, MdSearch, MdClose, MdTag, MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
+import { MdTour, MdEvent, MdExpandMore, MdSearch, MdClose, MdTag, MdUnfoldMore, MdUnfoldLess, MdGroups } from 'react-icons/md';
 import { useBrand } from '../contexts/BrandContext';
 import PageHeader from '../components/layout/PageHeader';
 import { Toucan, PalmFrond } from '../components/ui/Illustrations';
@@ -42,7 +42,8 @@ const byDate = (articles: BlogArticle[], direction: 1 | -1) =>
     .map(({ article }) => article);
 
 const formatDate = (date: string, locale: string) => {
-  const parsed = new Date(`${date}T12:00:00`);
+  // A plain day is read at noon so no timezone moves it; a full timestamp as is.
+  const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00` : date);
   if (Number.isNaN(parsed.getTime())) return date;
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(parsed);
@@ -429,6 +430,13 @@ const Blog = () => {
     tourHint: localeText(locale, { en: 'excursion', es: 'excursión', de: 'Ausflug', fr: 'excursion' }),
     wordHint: localeText(locale, { en: 'search', es: 'buscar', de: 'suchen', fr: 'chercher' }),
     storyHint: localeText(locale, { en: 'story', es: 'historia', de: 'Geschichte', fr: 'récit' }),
+    travelerStory: localeText(locale, { en: 'Traveller’s story', es: 'Historia de viajeros', de: 'Reisegeschichte', fr: 'Récit de voyageurs' }),
+    composite: localeText(locale, {
+      en: 'A traveller’s story: the people in it are composites, inspired by the kinds of guests who take this excursion — not a review by a real customer. Prices, times and what is included are on the excursion page.',
+      es: 'Historia de viajeros: sus protagonistas son personajes compuestos, inspirados en el tipo de huéspedes que hacen esta excursión, no la reseña de un cliente real. Precios, horarios y lo que incluye están en la página de la excursión.',
+      de: 'Eine Reisegeschichte: Die Personen darin sind fiktive Zusammenstellungen, inspiriert von Gästen, die diesen Ausflug machen – keine Bewertung echter Kunden. Preise, Zeiten und Leistungen stehen auf der Seite des Ausflugs.',
+      fr: 'Récit de voyageurs : ses personnages sont des portraits composites, inspirés des voyageurs qui font cette excursion, et non l’avis d’un vrai client. Prix, horaires et prestations figurent sur la page de l’excursion.',
+    }),
     loading: localeText(locale, { en: 'Loading stories…', es: 'Cargando historias…', de: 'Geschichten werden geladen…', fr: 'Chargement des récits…' }),
   };
 
@@ -706,6 +714,13 @@ const Blog = () => {
                                   <time dateTime={article.date}>{formatDate(article.date, locale)}</time>
                                 </span>
                               )}
+                              {article.story && (
+                                <span className="inline-flex min-w-0 items-center gap-1" title={t.travelerStory}>
+                                  <MdGroups className="h-3.5 w-3.5 shrink-0 text-lagoon-dark" aria-hidden />
+                                  <span className="sr-only">{t.travelerStory}: </span>
+                                  <span className="truncate">{article.story.travelers}</span>
+                                </span>
+                              )}
                             </span>
                             <span
                               className={`block font-display font-bold leading-snug tracking-tight text-ink ${
@@ -758,6 +773,13 @@ const Blog = () => {
                                 </button>
                               ))}
                             </div>
+                          )}
+                          {article.story && (
+                            <p className="mb-5 rounded-2xl bg-lagoon/10 px-4 py-3 text-xs leading-relaxed text-ink-soft">
+                              <strong className="text-ink">{article.story.travelers}</strong>
+                              <br />
+                              {t.composite}
+                            </p>
                           )}
                           <div className="prose prose-slate max-w-none font-body">
                             <ArticleBody

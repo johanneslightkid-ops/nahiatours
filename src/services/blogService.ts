@@ -23,7 +23,33 @@ export interface RawBlogArticle {
   relatedTourIds?: number[];
   /** Per-platform social cut, written alongside the article. */
   social?: Array<{ platform: string; text: string; hashtags?: string[] }>;
+  /** Set on traveller stories written by the daily automation. */
+  story?: BlogStory;
 }
+
+/**
+ * A traveller's story: who tells it, in this article's language. The
+ * travellers are composites, and the page says so beside the byline.
+ */
+export interface BlogStory {
+  kind: 'traveler-story';
+  /** "Maya & Daniel, 34 and 36, from Toronto — tenth anniversary". */
+  travelers: string;
+  region?: string;
+  party?: string;
+}
+
+const normalizeStory = (value: unknown): BlogStory | undefined => {
+  if (!value || typeof value !== 'object') return undefined;
+  const story = value as Record<string, unknown>;
+  if (story.kind !== 'traveler-story' || typeof story.travelers !== 'string' || !story.travelers.trim()) return undefined;
+  return {
+    kind: 'traveler-story',
+    travelers: story.travelers.trim(),
+    ...(typeof story.region === 'string' ? { region: story.region } : {}),
+    ...(typeof story.party === 'string' ? { party: story.party } : {}),
+  };
+};
 
 export interface SocialCutRecord {
   platform: string;
@@ -46,6 +72,7 @@ export interface BlogArticle {
   images: string[];
   relatedTourIds: number[];
   social: SocialCutRecord[];
+  story?: BlogStory;
 }
 
 const getLocalizedValue = (value: unknown, locale: Locale): string => {
@@ -112,6 +139,7 @@ const normalizeBlogArticle = (rawArticle: RawBlogArticle, locale: Locale): BlogA
             hashtags: Array.isArray(cut.hashtags) ? cut.hashtags.map(String) : [],
           }))
       : [],
+    story: normalizeStory(rawArticle.story),
   };
 };
 
@@ -178,7 +206,12 @@ export const saveBlogArticle = async (article: BlogArticle, locale: Locale): Pro
     // Check if article with this id already exists, update it or append
     const existingIndex = rawArticles.findIndex((r: any) => String(r.id) === article.id || r.slug === article.slug);
     
+    // Fields this panel does not edit (and ones added later) survive a save.
+    const previous = existingIndex >= 0 && rawArticles[existingIndex] && typeof rawArticles[existingIndex] === 'object'
+      ? (rawArticles[existingIndex] as Record<string, unknown>)
+      : {};
     const newRawArticle = {
+      ...previous,
       id: article.id,
       title: article.title,
       tour: article.tour,
@@ -193,6 +226,7 @@ export const saveBlogArticle = async (article: BlogArticle, locale: Locale): Pro
       images: article.images,
       relatedTourIds: article.relatedTourIds,
       social: article.social,
+      ...(article.story ? { story: article.story } : {}),
     };
 
     if (existingIndex >= 0) {

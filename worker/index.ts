@@ -40,6 +40,8 @@ import { onRequest as handleAzulCheckout } from '../functions/api/azul-checkout'
 import { onRequest as handleCardnetCheckout } from '../functions/api/cardnet-checkout';
 import { onRequest as handlePayReturn } from '../functions/api/pay-return';
 import { onRequest as handlePaymentResult } from '../functions/api/payment-result';
+import { onRequest as handleBlogAutomation } from '../functions/api/blog-automation';
+import { runScheduledBlogAutomation } from './blogAutomation';
 import { canonicalRedirect, withPreviewHeaders } from '../shared/canonical';
 
 export interface Env {
@@ -66,6 +68,7 @@ const ROUTES: Record<string, RouteHandler> = {
   // One endpoint for Gemini, OpenRouter and Workers AI. `/api/cf-ai` stays
   // routed below so an older client build keeps working after a deploy.
   '/api/ai': handleAi,
+  '/api/blog-automation': handleBlogAutomation,
   // Dictation from a phone: recorded audio to Whisper on Workers AI.
   '/api/transcribe': handleTranscribe,
   '/api/admin-password': handleAdminPassword,
@@ -126,5 +129,14 @@ export default {
       : await serveAsset();
 
     return withPreviewHeaders(response, url.hostname);
+  },
+
+  /**
+   * The cron in wrangler.toml. It only looks: whether an article is due is
+   * decided by the schedule the admin saved under Blog → Automation, so a
+   * tick with nothing due costs one KV read.
+   */
+  async scheduled(event: { scheduledTime?: number }, env: Env): Promise<void> {
+    await runScheduledBlogAutomation(env, event.scheduledTime ?? Date.now());
   },
 };
