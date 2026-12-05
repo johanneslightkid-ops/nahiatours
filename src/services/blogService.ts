@@ -28,26 +28,32 @@ export interface RawBlogArticle {
 }
 
 /**
- * A traveller's story: who tells it, in this article's language. The
- * travellers are composites, and the page says so beside the byline.
+ * Who tells the story, in this article's language.
+ *  • traveler-story — the daily story; the travellers are composites, and the
+ *    page says so beside the byline.
+ *  • guest-story — written up from a real guest's own spoken review, with
+ *    their permission, under their first name and initial.
  */
 export interface BlogStory {
-  kind: 'traveler-story';
+  kind: 'traveler-story' | 'guest-story';
   /** "Maya & Daniel, 34 and 36, from Toronto — tenth anniversary". */
   travelers: string;
   region?: string;
   party?: string;
+  testimonialId?: string;
 }
 
 const normalizeStory = (value: unknown): BlogStory | undefined => {
   if (!value || typeof value !== 'object') return undefined;
   const story = value as Record<string, unknown>;
-  if (story.kind !== 'traveler-story' || typeof story.travelers !== 'string' || !story.travelers.trim()) return undefined;
+  if (story.kind !== 'traveler-story' && story.kind !== 'guest-story') return undefined;
+  if (typeof story.travelers !== 'string' || !story.travelers.trim()) return undefined;
   return {
-    kind: 'traveler-story',
+    kind: story.kind,
     travelers: story.travelers.trim(),
     ...(typeof story.region === 'string' ? { region: story.region } : {}),
     ...(typeof story.party === 'string' ? { party: story.party } : {}),
+    ...(typeof story.testimonialId === 'string' ? { testimonialId: story.testimonialId } : {}),
   };
 };
 

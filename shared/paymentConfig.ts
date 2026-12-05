@@ -45,6 +45,8 @@ export const PROTECTED_RESOURCES = new Set([
   'admin-password',
   // Written only through /api/wallet-config (functions/api/wallet-config.ts).
   'apple-pay-domain-association',
+  // The guest-review article queue (functions/api/review.ts): admin-only.
+  'review-article-queue',
 ]);
 
 /**
@@ -52,7 +54,13 @@ export const PROTECTED_RESOURCES = new Set([
  * bank payments are kept under `payment-order:<id>` — they hold the CardNET
  * session key and the booking — and are read only by the payment endpoints.
  */
-export const PROTECTED_PREFIXES = ['payment-order:'];
+export const PROTECTED_PREFIXES = [
+  'payment-order:',
+  // A guest's review session holds its access token; the rate counter, an
+  // address hash. Both are read only by /api/review.
+  'review-session:',
+  'review-rate:',
+];
 
 export const isProtectedResource = (key: string): boolean =>
   PROTECTED_RESOURCES.has(key) || PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix));

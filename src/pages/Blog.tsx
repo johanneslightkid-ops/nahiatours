@@ -431,6 +431,12 @@ const Blog = () => {
     wordHint: localeText(locale, { en: 'search', es: 'buscar', de: 'suchen', fr: 'chercher' }),
     storyHint: localeText(locale, { en: 'story', es: 'historia', de: 'Geschichte', fr: 'récit' }),
     travelerStory: localeText(locale, { en: 'Traveller’s story', es: 'Historia de viajeros', de: 'Reisegeschichte', fr: 'Récit de voyageurs' }),
+    guestStory: localeText(locale, {
+      en: 'Written from a real guest’s own account of their day, shared with their permission and expanded into an article with AI help. Only their first name and initial are shown. Prices, times and what is included are on the excursion page.',
+      es: 'Escrito a partir del relato real de un huésped sobre su día, compartido con su permiso y ampliado en artículo con ayuda de IA. Solo se muestra su nombre y la inicial. Precios, horarios y lo que incluye están en la página de la excursión.',
+      de: 'Nach dem echten Bericht eines Gastes über seinen Tag geschrieben, mit seiner Erlaubnis geteilt und mit KI-Hilfe zu einem Artikel ausgebaut. Nur Vorname und Initiale werden gezeigt. Preise, Zeiten und Leistungen stehen auf der Ausflugsseite.',
+      fr: 'Écrit à partir du vrai récit d’un client sur sa journée, partagé avec son accord et développé en article avec l’aide de l’IA. Seuls son prénom et son initiale sont affichés. Prix, horaires et prestations figurent sur la page de l’excursion.',
+    }),
     composite: localeText(locale, {
       en: 'A traveller’s story: the people in it are composites, inspired by the kinds of guests who take this excursion — not a review by a real customer. Prices, times and what is included are on the excursion page.',
       es: 'Historia de viajeros: sus protagonistas son personajes compuestos, inspirados en el tipo de huéspedes que hacen esta excursión, no la reseña de un cliente real. Precios, horarios y lo que incluye están en la página de la excursión.',
@@ -778,7 +784,7 @@ const Blog = () => {
                             <p className="mb-5 rounded-2xl bg-lagoon/10 px-4 py-3 text-xs leading-relaxed text-ink-soft">
                               <strong className="text-ink">{article.story.travelers}</strong>
                               <br />
-                              {t.composite}
+                              {article.story.kind === 'guest-story' ? t.guestStory : t.composite}
                             </p>
                           )}
                           <div className="prose prose-slate max-w-none font-body">

@@ -1,5 +1,6 @@
 import { verifyAdminRequest } from '../../shared/adminAuth';
 import { isProtectedResource } from '../../shared/paymentConfig';
+import { PUBLIC_REVIEW_FIELDS } from '../../shared/guestReview';
 
 const RESOURCE_WITH_LOCALE = new Set([
   'blog',
@@ -122,6 +123,24 @@ const EMPTY_WHEN_UNSET = new Set(['social-api-settings', 'ai-settings', 'payment
  */
 const SECRET_RESOURCES = new Set(['ai-settings', 'social-api-settings']);
 const SECRET_FIELD = /key|token|secret|password|accountid/i;
+
+/** Published reviews only, each cut down to what a visitor may see. */
+const publicTestimonials = (data: unknown): { testimonials: Record<string, unknown>[] } => {
+  const record = (data as { record?: unknown })?.record ?? data;
+  const list = Array.isArray(record)
+    ? record
+    : Array.isArray((record as { testimonials?: unknown })?.testimonials)
+      ? ((record as { testimonials: unknown[] }).testimonials)
+      : [];
+  return {
+    testimonials: list
+      .filter((entry): entry is Record<string, unknown> => !!entry && typeof entry === 'object')
+      .filter((entry) => entry.approved !== false)
+      .map((entry) =>
+        Object.fromEntries(PUBLIC_REVIEW_FIELDS.filter((field) => entry[field] !== undefined).map((field) => [field, entry[field]]))
+      ),
+  };
+};
 
 const redactSecrets = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(redactSecrets);
@@ -354,6 +373,22 @@ export async function onRequest(context: { request: Request; env: Record<string,
           });
         }
         return createErrorResponse(`Data for resource '${resource}' not found.`, 404);
+      }
+      if (key === 'testimonials') {
+        // Reviews carry what a guest gave the team, not the world: their
+        // email, what they said before it was tidied up, the photos they did
+        // not agree to show. A visitor gets the published reviews and their
+        // public fields; the admin gets everything, uncached.
+        const auth = await verifyAdminRequest(env, request);
+        return new Response(JSON.stringify(auth.ok ? data : publicTestimonials(data)), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': auth.ok ? 'private, no-store' : 'public, max-age=60',
+            Vary: 'X-Admin-Password',
+            'X-Data-Source': auth.ok ? source : `${source}; public`,
+          },
+        });
       }
       if (SECRET_RESOURCES.has(key)) {
         const auth = await verifyAdminRequest(env, request);

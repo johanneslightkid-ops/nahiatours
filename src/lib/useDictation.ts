@@ -110,6 +110,45 @@ const blobToBase64 = (blob: Blob): Promise<string> =>
 
 const MAX_RECORDING_SECONDS = 180;
 
+/** What a guest sees in their own language; the admin keeps the Spanish defaults. */
+export interface DictationMessages {
+  denied: string;
+  stopped: (reason: string) => string;
+  cannotStart: string;
+  cannotTranscribe: (reason: string) => string;
+  noMicrophone: string;
+}
+
+const SPANISH: DictationMessages = {
+  denied: 'El navegador no tiene permiso para usar el micrófono.',
+  stopped: (reason) => `El dictado se detuvo (${reason}).`,
+  cannotStart: 'No se pudo iniciar el dictado.',
+  cannotTranscribe: (reason) => `No se pudo transcribir: ${reason}`,
+  noMicrophone: 'No se pudo abrir el micrófono.',
+};
+
+export interface DictationOptions {
+  /**
+   * Turns a recording into text. Defaults to the admin's /api/transcribe,
+   * which needs the admin password; the guest review passes its own.
+   */
+  transcribe?: (audioBase64: string, lang: string) => Promise<string>;
+  messages?: Partial<DictationMessages>;
+  /** Force recording + server transcription, e.g. where live text would be confusing. */
+  preferRecord?: boolean;
+}
+
+const adminTranscribe = async (audio: string, lang: string): Promise<string> => {
+  const response = await fetch('/api/transcribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPassword() ?? '' },
+    body: JSON.stringify({ audio, language: lang }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return String(data.text || '');
+};
+
 export interface Dictation {
   mode: DictationMode;
   listening: boolean;
@@ -128,8 +167,18 @@ export interface Dictation {
  * @param onText Receives the whole new field value, never a fragment.
  * @param lang   Site language code: en, es, fr or de.
  */
-export const useDictation = (text: string, onText: (value: string) => void, lang = 'es'): Dictation => {
-  const [mode] = useState<DictationMode>(pickDictationMode);
+export const useDictation = (
+  text: string,
+  onText: (value: string) => void,
+  lang = 'es',
+  options: DictationOptions = {}
+): Dictation => {
+  const [mode] = useState<DictationMode>(() =>
+    options.preferRecord && canRecord() ? 'record' : pickDictationMode()
+  );
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const say = (): DictationMessages => ({ ...SPANISH, ...optionsRef.current.messages });
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -191,8 +240,8 @@ export const useDictation = (text: string, onText: (value: string) => void, lang
       wantedRef.current = false;
       setError(
         event?.error === 'not-allowed' || event?.error === 'service-not-allowed'
-          ? 'El navegador no tiene permiso para usar el micrófono.'
-          : `El dictado se detuvo (${event?.error || 'error'}).`
+          ? say().denied
+          : say().stopped(event?.error || 'error')
       );
     };
     recognition.onend = () => {
@@ -217,7 +266,7 @@ export const useDictation = (text: string, onText: (value: string) => void, lang
       setListening(true);
       setError('');
     } catch {
-      setError('No se pudo iniciar el dictado.');
+      setError(say().cannotStart);
     }
   }, [lang]);
 
@@ -244,16 +293,10 @@ export const useDictation = (text: string, onText: (value: string) => void, lang
     setTranscribing(true);
     try {
       const audio = await blobToBase64(encodeWav(chunks, rate));
-      const response = await fetch('/api/transcribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': getAdminPassword() ?? '' },
-        body: JSON.stringify({ audio, language: lang }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
-      if (data.text) onTextRef.current(join(textRef.current, data.text));
+      const text = await (optionsRef.current.transcribe ?? adminTranscribe)(audio, lang);
+      if (text) onTextRef.current(join(textRef.current, text));
     } catch (e) {
-      setError(`No se pudo transcribir: ${e instanceof Error ? e.message : String(e)}`);
+      setError(say().cannotTranscribe(e instanceof Error ? e.message : String(e)));
     } finally {
       setTranscribing(false);
     }
@@ -292,8 +335,8 @@ export const useDictation = (text: string, onText: (value: string) => void, lang
       releaseRecorder();
       setError(
         e instanceof DOMException && e.name === 'NotAllowedError'
-          ? 'El navegador no tiene permiso para usar el micrófono.'
-          : 'No se pudo abrir el micrófono.'
+          ? say().denied
+          : say().noMicrophone
       );
     }
   }, [stopRecord]);

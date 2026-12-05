@@ -41,7 +41,9 @@ import { onRequest as handleCardnetCheckout } from '../functions/api/cardnet-che
 import { onRequest as handlePayReturn } from '../functions/api/pay-return';
 import { onRequest as handlePaymentResult } from '../functions/api/payment-result';
 import { onRequest as handleBlogAutomation } from '../functions/api/blog-automation';
+import { onRequest as handleReview } from '../functions/api/review';
 import { runScheduledBlogAutomation } from './blogAutomation';
+import { runScheduledReviewArticles } from './reviewArticles';
 import { canonicalRedirect, withPreviewHeaders } from '../shared/canonical';
 
 export interface Env {
@@ -64,6 +66,7 @@ const ROUTES: Record<string, RouteHandler> = {
   // A visitor leaving a review. The generic writer is admin-only and must
   // stay that way, so this does one thing and appends unapproved.
   '/api/testimonials': handleTestimonials,
+  '/api/review': handleReview,
   '/api/admin-auth': handleAdminAuth,
   // One endpoint for Gemini, OpenRouter and Workers AI. `/api/cf-ai` stays
   // routed below so an older client build keeps working after a deploy.
@@ -137,6 +140,16 @@ export default {
    * tick with nothing due costs one KV read.
    */
   async scheduled(event: { scheduledTime?: number }, env: Env): Promise<void> {
-    await runScheduledBlogAutomation(env, event.scheduledTime ?? Date.now());
+    const now = event.scheduledTime ?? Date.now();
+    // Two independent jobs on one tick, one after the other — both append to
+    // the blog lists, and two writers at once would lose an article. A failed
+    // daily story must not hold back a guest's article, nor the other way round.
+    for (const job of [runScheduledBlogAutomation, runScheduledReviewArticles]) {
+      try {
+        await job(env, now);
+      } catch (error) {
+        console.error('[scheduled]', error);
+      }
+    }
   },
 };

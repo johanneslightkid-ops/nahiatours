@@ -594,7 +594,8 @@ export interface AutomationGenerationResult {
 export const generateAutomationText = async (
   env: Record<string, any>,
   prompt: string,
-  maxTokens = 3200
+  maxTokens = 3200,
+  options: { system?: string; temperature?: number } = {}
 ): Promise<AutomationGenerationResult> => {
   const settings = await loadSettings(env);
   const preferred: Provider = isProvider(settings.activeProvider) ? settings.activeProvider : 'openrouter';
@@ -623,9 +624,10 @@ export const generateAutomationText = async (
         env,
         settings,
         prompt,
-        'Write polished, natural travel journalism. Keep all private reasoning, analysis, planning, and model commentary out of the response. Return only the requested finished copy.',
+        options.system ??
+          'Write polished, natural travel journalism. Keep all private reasoning, analysis, planning, and model commentary out of the response. Return only the requested finished copy.',
         maxTokens,
-        0.75,
+        options.temperature ?? 0.75,
         undefined,
         origin,
         attempts

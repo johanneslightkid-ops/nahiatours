@@ -40,10 +40,10 @@ import { generateAutomationText } from '../functions/api/ai';
  */
 
 const AUTOMATION_KEY = 'blog-automation';
-const LOCALES = ['en', 'es', 'fr', 'de'] as const;
-type Locale = (typeof LOCALES)[number];
+export const LOCALES = ['en', 'es', 'fr', 'de'] as const;
+export type Locale = (typeof LOCALES)[number];
 
-const LANGUAGE_NAME: Record<Locale, string> = {
+export const LANGUAGE_NAME: Record<Locale, string> = {
   en: 'English',
   es: 'natural Latin American Spanish',
   fr: 'idiomatic French',
@@ -55,7 +55,7 @@ interface KVNamespace {
   put(key: string, value: string): Promise<void>;
 }
 
-interface AutomationEnv {
+export interface AutomationEnv {
   DATA_KV_F?: KVNamespace;
   DATA_KV?: KVNamespace;
   ASSETS?: { fetch(request: Request): Promise<Response> };
@@ -63,7 +63,7 @@ interface AutomationEnv {
   [key: string]: unknown;
 }
 
-interface TourRecord {
+export interface TourRecord {
   id: number;
   title: string;
   description: string;
@@ -81,7 +81,7 @@ interface PoolImage {
   hashtags: string[];
 }
 
-interface GeneratedArticle {
+export interface GeneratedArticle {
   title: string;
   travelers: string;
   caption: string;
@@ -92,7 +92,7 @@ interface GeneratedArticle {
 
 type ArticleKind = 'traveler-story' | 'editorial';
 
-const kvFor = (env: AutomationEnv): KVNamespace => {
+export const kvFor = (env: AutomationEnv): KVNamespace => {
   const kv = env.DATA_KV_F ?? env.DATA_KV;
   if (!kv) throw new Error('Scheduled blog generation requires this site’s KV namespace.');
   return kv;
@@ -171,7 +171,7 @@ const tourImageUrls = (raw: Record<string, unknown>): string[] => {
  * `index + 1`, exactly as src/services/toursService.ts assigns it, so the
  * "book this tour" link on the article lands on the right tour.
  */
-const readTours = async (env: AutomationEnv, locale: Locale): Promise<TourRecord[]> => {
+export const readTours = async (env: AutomationEnv, locale: Locale): Promise<TourRecord[]> => {
   const list = await readList(env, `tours-${locale}`, `data/tours-${locale}.json`).catch(() => []);
   return list.flatMap((entry, index): TourRecord[] => {
     if (!entry || typeof entry !== 'object') return [];
@@ -183,7 +183,7 @@ const readTours = async (env: AutomationEnv, locale: Locale): Promise<TourRecord
   });
 };
 
-const readImageCatalog = async (env: AutomationEnv): Promise<PoolImage[]> => {
+export const readImageCatalog = async (env: AutomationEnv): Promise<PoolImage[]> => {
   const stored = await kvFor(env).get('image-catalog');
   if (!stored) return [];
   const parsed = parseJson(stored, 'image catalogue');
@@ -207,10 +207,10 @@ const readImageCatalog = async (env: AutomationEnv): Promise<PoolImage[]> => {
   });
 };
 
-const normalize = (value: string): string =>
+export const normalize = (value: string): string =>
   value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-const topicForTour = (tour: TourRecord): string => {
+export const topicForTour = (tour: TourRecord): string => {
   const text = normalize(`${tour.title} ${tour.description}`);
   if (/buggy|atv|quad|off road/.test(text)) return 'buggy';
   if (/saona/.test(text)) return 'saona';
@@ -259,7 +259,7 @@ const topicImageTerms: Record<string, string[]> = {
   destination: ['punta cana', 'bavaro', 'beach', 'excursion'],
 };
 
-interface ArticleImage {
+export interface ArticleImage {
   url: string;
   description: string;
 }
@@ -320,7 +320,7 @@ const pickCatalogueImages = (
  * that, the tour's own gallery, rotated so consecutive articles about the same
  * tour do not open on the same picture.
  */
-const pickImages = (
+export const pickImages = (
   catalogue: PoolImage[],
   tour: TourRecord,
   audienceId: string,
@@ -338,7 +338,7 @@ const pickImages = (
   }));
 };
 
-const photoInstructions = (images: ArticleImage[]) =>
+export const photoInstructions = (images: ArticleImage[]) =>
   images.length
     ? images.map((image, index) => `${index + 1}. ${image.description}\nPlace [[IMAGE-${index + 1}]] on its own line where this photo genuinely fits. Never treat a photo as proof of what the tour includes.`).join('\n')
     : 'No photographs are available. Do not request or invent image markers.';
@@ -432,16 +432,17 @@ BODY:
 <the article in Markdown, following the selected article shape exactly>`;
 };
 
-const editionPrompt = (
+export const editionPrompt = (
   article: GeneratedArticle,
   source: Locale,
   target: Locale,
   kind: ArticleKind,
-  persona: TravelerPersona | null
+  persona: TravelerPersona | null,
+  voiceOverride?: string
 ) => {
-  const voice = kind === 'traveler-story' && persona
+  const voice = voiceOverride ?? (kind === 'traveler-story' && persona
     ? `It is a first-person story by a traveller from ${persona.home.place}, ${persona.home.country}. Keep the first person, the names, their references to home and the warmth of the voice; only the language changes, so readers of ${LANGUAGE_NAME[target]} meet the same people.`
-    : 'Keep the audience focus without generalizing about a nationality.';
+    : 'Keep the audience focus without generalizing about a nationality.');
   return `Create the ${LANGUAGE_NAME[target]} edition of the ${LANGUAGE_NAME[source]} text below. Adapt it as original writing for readers of that language, not as a literal translation: natural idioms, natural rhythm. Keep every factual claim and caveat, the same tour, the section order and every [[IMAGE-n]] marker on its own line. ${voice} Respect Dominican culture; avoid stereotypes and machine-like phrasing. Do not include reasoning or commentary and do not mention translation.
 
 Return only the same labels: TITLE,${article.travelers ? ' TRAVELLERS,' : ''} CAPTION, TAGS, PRELUDE, BODY.
@@ -462,7 +463,7 @@ const LABELS = ['TITLE', 'TRAVELLERS', 'TRAVELERS', 'CAPTION', 'TAGS', 'PRELUDE'
  * bold labels (**TITLE:**), headings (## BODY), and either spelling of
  * TRAVELLERS.
  */
-const parseArticle = (text: string, requireTravelers: boolean): GeneratedArticle => {
+export const parseArticle = (text: string, requireTravelers: boolean): GeneratedArticle => {
   const clean = text
     .replace(/<(think|thinking|analysis|reasoning)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
     .replace(/<(think|thinking|analysis|reasoning)\b[^>]*>[\s\S]*$/gi, '')
@@ -517,14 +518,17 @@ const withImageMarkers = (body: string, images: ArticleImage[]): string => {
 };
 
 interface StoryMeta {
-  kind: 'traveler-story';
+  /** A composite traveller's story, or a real guest's own account written up. */
+  kind: 'traveler-story' | 'guest-story';
   /** The TRAVELLERS line, in this edition's language. */
   travelers: string;
-  region: string;
-  party: string;
+  region?: string;
+  party?: string;
+  /** guest-story: the review it was written from. */
+  testimonialId?: string;
 }
 
-const createLocaleRecord = (
+export const createLocaleRecord = (
   article: GeneratedArticle,
   locale: Locale,
   tourTitle: string,
@@ -552,7 +556,7 @@ const createLocaleRecord = (
   ...(story ? { story: { ...story, travelers: article.travelers } satisfies StoryMeta } : {}),
 });
 
-type LocaleRecord = ReturnType<typeof createLocaleRecord>;
+export type LocaleRecord = ReturnType<typeof createLocaleRecord>;
 
 /** A slug nobody in that language's list has yet. */
 const uniqueSlug = (slug: string, list: unknown[]): string => {
@@ -566,7 +570,7 @@ const uniqueSlug = (slug: string, list: unknown[]): string => {
   return `${slug}-${Date.now()}`;
 };
 
-const writeArticles = async (
+export const writeArticles = async (
   env: AutomationEnv,
   records: Record<Locale, LocaleRecord>
 ): Promise<void> => {
@@ -706,7 +710,7 @@ const runBlogGeneration = async (env: AutomationEnv, config: BlogAutomationConfi
   };
 };
 
-const readConfig = async (kv: KVNamespace) =>
+export const readConfig = async (kv: KVNamespace) =>
   normalizeBlogAutomationConfig(parseJson(await kv.get(AUTOMATION_KEY), AUTOMATION_KEY));
 
 /**
