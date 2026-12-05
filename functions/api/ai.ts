@@ -580,6 +580,23 @@ const runProvider = async (
   return runCloudflare(env, config, prompt, system, maxTokens, temperature, attempts);
 };
 
+/**
+ * A 1000-word article in a fixed labelled format, then three adaptations of
+ * it, is beyond the small Workers AI models: an 8B model drifts out of the
+ * format often enough that the daily article fails more days than it lands.
+ * So unattended writing starts on the 70B model when the saved Cloudflare
+ * choice is a small one, and falls back to the small ones underneath it. The
+ * admin's own generator keeps exactly the model they picked.
+ */
+const STRONG_CLOUDFLARE_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const SMALL_MODEL = /(?:^|[-_/])(?:[1-9]|1[0-4])(?:\.\d)?b(?:[-_]|$)/i;
+
+const automationSettings = (settings: AISettings): AISettings => {
+  const cloudflare = (settings as any).cloudflare as ProviderSettings | undefined;
+  if (!cloudflare || !SMALL_MODEL.test(cloudflare.selectedModel || '')) return settings;
+  return { ...settings, cloudflare: { ...cloudflare, selectedModel: STRONG_CLOUDFLARE_MODEL } } as AISettings;
+};
+
 export interface AutomationGenerationResult {
   text: string;
   provider: Provider;
@@ -597,7 +614,7 @@ export const generateAutomationText = async (
   maxTokens = 3200,
   options: { system?: string; temperature?: number } = {}
 ): Promise<AutomationGenerationResult> => {
-  const settings = await loadSettings(env);
+  const settings = automationSettings(await loadSettings(env));
   const preferred: Provider = isProvider(settings.activeProvider) ? settings.activeProvider : 'openrouter';
   const providers: Provider[] = [
     preferred,

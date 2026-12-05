@@ -42,8 +42,13 @@ export interface BlogAutomationConfig {
   runCount: number;
 }
 
+/**
+ * On by default. The daily article is what this feature is for, and an "off"
+ * default meant a fresh deployment wrote nothing until somebody found the
+ * checkbox. A choice the admin saved — on or off — is always kept.
+ */
 export const DEFAULT_BLOG_AUTOMATION_CONFIG: BlogAutomationConfig = {
-  enabled: false,
+  enabled: true,
   intervalHours: 24,
   publishHour: 8,
   autoPublish: true,
@@ -93,7 +98,7 @@ export const normalizeBlogAutomationConfig = (value: unknown): BlogAutomationCon
 
   return {
     ...DEFAULT_BLOG_AUTOMATION_CONFIG,
-    enabled: record.enabled === true,
+    enabled: typeof record.enabled === 'boolean' ? record.enabled : DEFAULT_BLOG_AUTOMATION_CONFIG.enabled,
     intervalHours,
     publishHour: Number.isInteger(publishHour) && publishHour >= 0 && publishHour <= 23
       ? publishHour
