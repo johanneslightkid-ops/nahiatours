@@ -931,7 +931,11 @@ select:focus {
 
 .lobster-header {
   position: relative;
-  background: var(--ink);
+  /* The same Adinkra stamp field the paper carries, printed bone-on-ink and
+     barely there, so the bar reads as printed cloth rather than a flat slab. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23F5F1E8' stroke-width='1.1' opacity='0.05'%3E%3Cpath d='M12 4 L12 20 M4 12 L20 12 M7 7 L17 17 M17 7 L7 17'/%3E%3Ccircle cx='36' cy='12' r='5'/%3E%3Cpath d='M36 4 L36 20'/%3E%3Cpath d='M28 36 L36 28 L44 36 L36 44 Z'/%3E%3Cpath d='M4 36 Q12 28 20 36 Q12 44 4 36 Z'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--ink);
   border-bottom: 3px solid var(--ink);
   color: var(--bone);
 }
@@ -954,45 +958,315 @@ select:focus {
   color: var(--bone);
 }
 
+/* ── Navigation ────────────────────────────────────────────────────────────
+   Desktop: bone type on the ink bar, at full strength. Each entry carries a
+   gold index number like a programme listing, and a gold slab wipes in
+   underneath on hover — a transform, so it costs nothing per frame.
+   Below 1280px (phones and tablets, where the full bar does not fit): the
+   sheet is a bone plate with a mola band across its top, a
+   stamped masthead, numbered ink rows on perforated rules, and a petroglyph
+   line above its imprint. Everything on it is ink on bone (about 15:1). */
+
 .nav-link-pill {
-  @apply flex items-center gap-2 px-4 py-2 uppercase transition duration-150;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
   font-family: 'Oswald', sans-serif;
   font-weight: 500;
   font-size: 0.9rem;
   letter-spacing: 0.1em;
-  color: rgba(245, 241, 232, 0.82);
+  text-transform: uppercase;
+  color: var(--bone);
   border: var(--stroke-thin) solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+@media (min-width: 1440px) {
+  .nav-link-pill {
+    padding: 0.5rem 0.95rem;
+  }
+}
+
+/* The gold slab under the word. */
+.nav-link-pill::after {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 3px;
+  height: 3px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-pill:hover::after,
+.nav-link-pill:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .nav-link-pill:hover {
-  background: var(--blood);
-  border-color: var(--blood);
   color: var(--bone);
 }
 
-/* Where you are is struck through in red. */
+.nav-index {
+  display: none;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+  transform: translateY(-0.5em);
+}
+
+/* The numbers cost ~80px across the bar, which only fits from 1440px. */
+@media (min-width: 1440px) {
+  .nav-index {
+    display: inline;
+  }
+}
+
+.nav-icon {
+  display: inline-flex;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-pill:hover .nav-icon,
+.nav-plan-tab:hover .nav-icon {
+  transform: rotate(-12deg) scale(1.15);
+}
+
+/* Where you are: a bone keyline with a red offset. */
 .nav-link-pill-active {
-  background: transparent;
   border-color: var(--bone);
-  color: var(--bone);
   box-shadow: 3px 3px 0 0 var(--blood);
 }
 
-/* The mobile sheet drops down as a bone plate, so its links flip to ink. The
-   same element is the transparent desktop bar above `md`, where the links must
-   stay bone — hence the query. */
-@media (max-width: 767px) {
+.nav-link-pill-active::after {
+  display: none;
+}
+
+/* The planner is the one red tab: bone on red is 5.5:1, where ink on the
+   light red it used to be was barely 4. */
+.nav-plan-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone);
+  background: var(--blood);
+  border: var(--stroke-thin) solid var(--blood);
+  box-shadow: 3px 3px 0 0 var(--gold);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-plan-tab .nav-index,
+.nav-plan-tab .nav-icon {
+  color: var(--gold-light);
+}
+
+.nav-plan-tab:hover {
+  transform: translate(-2px, -2px) rotate(-1deg);
+}
+
+.nav-plan-tab-active {
+  border-color: var(--bone);
+  background: var(--blood-dark);
+}
+
+.nav-link-pill:focus-visible,
+.nav-plan-tab:focus-visible,
+.nav-burger:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.nav-arrow {
+  margin-left: auto;
+  width: 1.2rem;
+  height: 1.2rem;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The menu button: a red stamp with a gold offset, bone glyph (5.5:1). It
+   turns over to bone while the sheet is open. */
+.nav-burger {
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  color: var(--bone);
+  background: var(--blood);
+  border: 2.5px solid var(--bone);
+  box-shadow: 3px 3px 0 0 var(--gold);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-burger[aria-expanded='true'] {
+  color: var(--ink);
+  background: var(--bone);
+  transform: rotate(-4deg);
+}
+
+.nav-burger:active {
+  transform: translate(2px, 2px);
+}
+
+.nav-sheet-masthead,
+.nav-sheet-footer {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .nav-sheet {
+    gap: 0;
+    overflow: hidden;
+    padding-bottom: 1.1rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: var(--stroke) solid var(--ink);
+    box-shadow: var(--shadow-ink-lg);
+    max-height: calc(100vh - 120px);
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+  }
+
+  .nav-sheet-open {
+    animation: sheetDrop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .nav-sheet-masthead {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.35rem 1.25rem 0.85rem;
+    background: var(--stamp-field), var(--paper-warm);
+    border-bottom: var(--stroke-thin) solid var(--ink);
+  }
+
+  .nav-sheet-masthead::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 8px;
+    background-image: var(--mola-stripe);
+    background-size: 56px 100%;
+  }
+
+  /* Display type on a gold slab: the one place gold shouts in the sheet. */
+  .nav-sheet-kicker {
+    font-family: 'Anton', 'Oswald', Impact, sans-serif;
+    font-size: 1.9rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    padding: 0 0.3rem;
+    background: linear-gradient(transparent 52%, var(--gold) 52%, var(--gold) 92%, transparent 92%);
+    transform: rotate(-2deg);
+  }
+
+  .nav-sheet-coords {
+    font-family: 'Special Elite', 'Courier New', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+
   .nav-sheet .nav-link-pill {
+    gap: 0.85rem;
+    padding: 0.95rem 1.25rem;
+    font-size: 1.08rem;
     color: var(--ink);
+    border: 0;
+    border-bottom: var(--stroke-thin) dashed rgba(20, 16, 14, 0.28);
+    animation: navRowIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 80ms);
   }
 
-  .nav-sheet .nav-link-pill:hover {
+  .nav-sheet .nav-link-pill::after {
+    display: none;
+  }
+
+  .nav-sheet .nav-index {
+    display: inline;
+    min-width: 1.4rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    transform: none;
+  }
+
+  .nav-sheet .nav-link-pill:hover,
+  .nav-sheet .nav-link-pill:focus-visible {
     color: var(--bone);
+    background: var(--ink);
   }
 
+  .nav-sheet .nav-link-pill:hover .nav-index {
+    color: var(--gold);
+  }
+
+  .nav-sheet .nav-link-pill:hover .nav-arrow,
+  .nav-sheet .nav-plan-tab:hover .nav-arrow {
+    transform: translateX(5px);
+  }
+
+  /* The current page: a red bar down its edge and a warmer plate. */
   .nav-sheet .nav-link-pill-active {
-    border-color: var(--ink);
-    color: var(--ink);
+    font-weight: 600;
+    background: var(--paper-warm);
+    box-shadow: inset 7px 0 0 0 var(--blood);
+  }
+
+  .nav-sheet .nav-plan-tab {
+    gap: 0.85rem;
+    margin: 0.85rem 1.25rem 0.6rem;
+    padding: 0.85rem 1rem;
+    font-size: 1.08rem;
+    border: var(--stroke) solid var(--ink);
+    box-shadow: 5px 5px 0 0 var(--ink);
+    animation: navRowIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 80ms);
+  }
+
+  .nav-sheet .nav-plan-tab .nav-index {
+    display: inline;
+    min-width: 1.4rem;
+    font-size: 0.8rem;
+    transform: none;
+    color: var(--gold-light);
+  }
+
+  .nav-sheet .nav-plan-tab:hover {
+    transform: translate(-2px, -2px);
+  }
+
+  .nav-sheet .nav-tools {
+    padding: 1.1rem 1.25rem 0;
+  }
+
+  .nav-sheet-footer {
+    display: block;
+    margin: 1.1rem 1.25rem 0;
+    padding-top: 0.9rem;
+    font-family: 'Special Elite', 'Courier New', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--petroglyph) no-repeat top left / 100% 10px;
   }
 
   .nav-sheet .language-toggle {
@@ -1003,16 +1277,58 @@ select:focus {
     color: var(--ink);
   }
 
+  .nav-sheet .language-toggle-button.active {
+    color: var(--bone);
+  }
+
   .nav-sheet .language-toggle-button:not(.active):hover {
     background: rgba(20, 16, 14, 0.12);
     color: var(--ink);
   }
 }
 
+@keyframes sheetDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) rotate(-0.8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes navRowIn {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-sheet-open,
+  .nav-sheet .nav-link-pill,
+  .nav-sheet .nav-plan-tab {
+    animation: none;
+  }
+
+  .nav-link-pill::after,
+  .nav-icon,
+  .nav-arrow,
+  .nav-plan-tab,
+  .nav-burger {
+    transition: none;
+  }
+}
+
 .language-toggle {
   @apply inline-flex items-center p-1;
   background: transparent;
-  border: var(--stroke-thin) solid rgba(245, 241, 232, 0.55);
+  border: var(--stroke-thin) solid rgba(245, 241, 232, 0.7);
 }
 
 .language-toggle-button {
@@ -1020,7 +1336,7 @@ select:focus {
   font-family: 'Oswald', sans-serif;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: rgba(245, 241, 232, 0.8);
+  color: var(--bone);
 }
 
 .language-toggle-button.active {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FormattedMessage } from 'react-intl';
-import { HiMenu, HiX, HiSparkles } from 'react-icons/hi';
+import { HiMenu, HiX, HiSparkles, HiArrowRight } from 'react-icons/hi';
 import { MdHome, MdTour, MdLocalTaxi, MdEmail, MdLibraryBooks } from 'react-icons/md';
 import AdminNav from './AdminNav';
 import { showsBrandName } from '../../lib/brandDisplay';
@@ -38,9 +38,37 @@ const Header: React.FC = () => {
     setIsMenuOpen(false);
   };
 
-  // Active route gets a drawn, filled pill so guests always know where they are.
+  // Close the sheet on Escape and whenever the route changes underneath it.
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
+
+  // Active route gets a keyline and a red offset so guests always know where
+  // they are.
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `nav-link-pill ${isActive ? 'nav-link-pill-active' : ''}`;
+
+  // The planner keeps its own accented tab: it is the fastest way in.
+  const planClass = ({ isActive }: { isActive: boolean }) =>
+    `nav-plan-tab ${isActive ? 'nav-plan-tab-active' : ''}`;
+
+  const links: Array<{ to: string; id: string; fallback: string; icon: React.ReactNode; end?: boolean; plan?: boolean }> = [
+    { to: '/#top', id: 'nav.home', fallback: 'Home', icon: <MdHome />, end: true },
+    { to: '/plan#top', id: 'nav.plan', fallback: 'Plan', icon: <HiSparkles />, plan: true },
+    { to: '/tours#top', id: 'nav.tours', fallback: 'Tours', icon: <MdTour /> },
+    { to: '/transport#top', id: 'nav.transport', fallback: 'Transport', icon: <MdLocalTaxi /> },
+    { to: '/blog#top', id: 'nav.blog', fallback: 'Blog', icon: <MdLibraryBooks /> },
+    { to: '/contact#top', id: 'nav.contact', fallback: 'Contact', icon: <MdEmail /> },
+  ];
 
   return (
     <header className="lobster-header sticky top-0 z-50 overflow-visible">
@@ -68,67 +96,61 @@ const Header: React.FC = () => {
         </Link>
 
         <button
-          className="grid h-11 w-11 place-items-center rounded-full border-[2.5px] border-ink bg-mango-light text-ink shadow-ink-sm transition hover:bg-mango md:hidden"
+          type="button"
+          className="nav-burger xl:hidden"
+          aria-expanded={isMenuOpen}
+          aria-controls="site-nav"
           onClick={() => {
             playClickFx();
             setIsMenuOpen(!isMenuOpen);
           }}
           aria-label="Toggle navigation"
         >
-          {isMenuOpen ? <HiX className="h-8 w-8" /> : <HiMenu className="h-8 w-8" />}
+          {isMenuOpen ? <HiX className="h-7 w-7" /> : <HiMenu className="h-7 w-7" />}
         </button>
 
         <nav
-          className={`${isMenuOpen ? 'flex' : 'hidden'} absolute left-3 right-3 top-[calc(100%+12px)] flex-col gap-3 rounded-[24px] border-[3px] border-ink bg-paper px-5 py-5 shadow-ink-lg md:static md:flex md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none ${isAdminRoute ? 'md:flex-wrap md:justify-end' : ''}`}
+          id="site-nav"
+          className={`nav-sheet ${isMenuOpen ? 'nav-sheet-open flex' : 'hidden'} absolute left-3 right-3 top-[calc(100%+14px)] flex-col sm:left-auto sm:w-[26rem] xl:static xl:flex xl:w-auto xl:flex-row xl:items-center xl:gap-1 2xl:gap-2 ${isAdminRoute ? 'xl:flex-wrap xl:justify-end' : ''}`}
         >
-          {isAdminRoute ? (
-            <>
-              <AdminNav onNavigate={handleNavClick} onLogout={handleLogout} />
-            </>
-          ) : (
-            <>
-              <NavLink to="/#top" end onClick={handleNavClick} onMouseEnter={() => playHoverFx()} className={navClass}>
-                <MdHome />
-                <FormattedMessage id="nav.home" />
-              </NavLink>
+          {/* The sheet's masthead: a mola band and a stamped label. Below xl only:
+              the full bar needs about 1250px, so tablets get the sheet too. */}
+          <div className="nav-sheet-masthead xl:hidden" aria-hidden="true">
+            <span className="nav-sheet-kicker">
+              <FormattedMessage id="nav.menu" defaultMessage="Menu" />
+            </span>
+            <span className="nav-sheet-coords">18°41′N · 68°26′W</span>
+          </div>
 
-              {/* The planner gets its own accented tab — it is the fastest way in. */}
+          {isAdminRoute ? (
+            <AdminNav onNavigate={handleNavClick} onLogout={handleLogout} />
+          ) : (
+            links.map((link, index) => (
               <NavLink
-                to="/plan#top"
+                key={link.to}
+                to={link.to}
+                end={link.end}
                 onClick={handleNavClick}
                 onMouseEnter={() => playHoverFx()}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-full border-[2.5px] border-ink px-4 py-2 font-extrabold text-ink shadow-ink-sm transition duration-200 hover:-translate-y-0.5 ${
-                    isActive ? 'bg-mango' : 'bg-mango-light hover:bg-mango'
-                  }`
-                }
+                style={{ '--i': index } as React.CSSProperties}
+                className={link.plan ? planClass : navClass}
               >
-                <HiSparkles className="h-4 w-4" />
-                <FormattedMessage id="nav.plan" defaultMessage="Plan" />
+                <span className="nav-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <span className="nav-icon" aria-hidden="true">{link.icon}</span>
+                <span className="nav-label">
+                  <FormattedMessage id={link.id} defaultMessage={link.fallback} />
+                </span>
+                <HiArrowRight className="nav-arrow xl:hidden" aria-hidden="true" />
               </NavLink>
-
-              <NavLink to="/tours#top" onClick={handleNavClick} onMouseEnter={() => playHoverFx()} className={navClass}>
-                <MdTour />
-                <FormattedMessage id="nav.tours" />
-              </NavLink>
-              <NavLink to="/transport#top" onClick={handleNavClick} onMouseEnter={() => playHoverFx()} className={navClass}>
-                <MdLocalTaxi />
-                <FormattedMessage id="nav.transport" defaultMessage="Transport" />
-              </NavLink>
-              <NavLink to="/blog#top" onClick={handleNavClick} onMouseEnter={() => playHoverFx()} className={navClass}>
-                <MdLibraryBooks />
-                <FormattedMessage id="nav.blog" defaultMessage="Blog" />
-              </NavLink>
-              <NavLink to="/contact#top" onClick={handleNavClick} onMouseEnter={() => playHoverFx()} className={navClass}>
-                <MdEmail />
-                <FormattedMessage id="nav.contact" />
-              </NavLink>
-            </>
+            ))
           )}
-          <div className="flex items-center gap-3 pt-2 md:pt-0">
+          <div className="nav-tools flex items-center gap-3 xl:ml-2">
             <LanguageSwitcher />
             <SoundToggle />
           </div>
+          <p className="nav-sheet-footer xl:hidden" aria-hidden="true">
+            Bávaro · Punta Cana · República Dominicana
+          </p>
         </nav>
       </div>
     </header>
