@@ -38,6 +38,11 @@ export interface BrandSettings {
   /** The named person guests will speak with on WhatsApp and in the planner. */
   contactName: string;
   phoneNumber: string;
+  /**
+   * A second number guests may call, shown beside the first wherever the
+   * site lists a phone. Optional; WhatsApp always goes to `phoneNumber`.
+   */
+  secondaryPhoneNumber?: string;
   paypalMeLink: string;
   /**
    * A hosted card page the operator pasted in — their own Stripe Payment Link,
@@ -151,6 +156,7 @@ const normalizeBrandSettings = (input: Partial<BrandSettings> | null | undefined
    * a dead one.
    */
   phoneNumber: typeof input?.phoneNumber === 'string' ? input.phoneNumber : '',
+  secondaryPhoneNumber: typeof input?.secondaryPhoneNumber === 'string' ? input.secondaryPhoneNumber : '',
   paypalMeLink: typeof input?.paypalMeLink === 'string' ? input.paypalMeLink : '',
   verifoneLink: typeof input?.verifoneLink === 'string' ? input.verifoneLink : '',
   azulLink: typeof input?.azulLink === 'string' ? input.azulLink.trim() : '',
@@ -218,3 +224,19 @@ const uploadMedia = async (file: File, folder: string): Promise<string> => {
 export const uploadBrandIcon = async (file: File): Promise<string> => uploadMedia(file, 'brand-icons');
 
 export const uploadHeroMedia = async (file: File): Promise<string> => uploadMedia(file, 'hero-media');
+
+/** Every number the site lists, primary first, without blanks or repeats. */
+export const brandPhoneNumbers = (settings: Pick<BrandSettings, 'phoneNumber' | 'secondaryPhoneNumber'>): string[] => {
+  const seen = new Set<string>();
+  return [settings.phoneNumber, settings.secondaryPhoneNumber ?? '']
+    .map((value) => value.trim())
+    .filter((value) => {
+      const digits = value.replace(/\D/g, '');
+      if (!digits || seen.has(digits)) return false;
+      seen.add(digits);
+      return true;
+    });
+};
+
+/** `tel:` target for a number as typed in the admin ("+1 (809) 229 1225"). */
+export const telHref = (phone: string): string => `tel:${phone.replace(/[^\d+]/g, '')}`;

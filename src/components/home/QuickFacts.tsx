@@ -1,100 +1,158 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FaWhatsapp, FaStar } from 'react-icons/fa';
+import { MdArrowForward, MdExplore, MdAirportShuttle, MdRateReview } from 'react-icons/md';
 import { localeText } from '../../lib/localeText';
-import { motion } from 'framer-motion';
-import { usePlanner } from '../../contexts/PlannerContext';
 import { useI18n } from '../../contexts/I18nContext';
 import { useBrand } from '../../contexts/BrandContext';
 import { getPublishedTestimonials, getRatingVisibility } from '../../services/testimonialService';
-import { Sailboat, Starfish, Hibiscus, Cocktail } from '../ui/Illustrations';
+import { whatsappLink } from '../../lib/contactLine';
+import { track } from '../../lib/activity';
+import { useTourList } from './useTourList';
 
 /**
- * Four pebbles washed up on the sand, each holding one hard fact. The
- * excursion count comes from the live catalogue the planner already loaded,
- * so it can never drift from the truth.
+ * Four facts under the welcome, each one a door.
+ *
+ *   • The number of excursions is counted from the live catalogue, and opens it.
+ *   • The guest rating opens the review form — the people most likely to
+ *     click a rating are the ones who have just had the day.
+ *   • "24/7 on WhatsApp" is not a claim to read but a chat to start.
+ *   • The pick-up opens the transfer page.
  */
-const SHAPES = [
-  'rounded-[58%_42%_55%_45%/48%_56%_44%_52%]',
-  'rounded-[44%_56%_46%_54%/56%_44%_56%_44%]',
-  'rounded-[52%_48%_40%_60%/46%_58%_42%_54%]',
-  'rounded-[46%_54%_58%_42%/54%_46%_52%_48%]',
-];
+
+const openReview = () => {
+  // On the home page the review wizard is already mounted: ask it to open,
+  // then bring it into view.
+  window.dispatchEvent(new Event('open-review'));
+  window.setTimeout(() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+};
+
+interface Tile {
+  key: string;
+  icon: React.ReactNode;
+  iconClass: string;
+  value: React.ReactNode;
+  label: string;
+  action: string;
+  render: (children: React.ReactNode, className: string) => React.ReactNode;
+}
 
 const QuickFacts: React.FC = () => {
-  const { catalogue } = usePlanner();
   const { locale } = useI18n();
   const { brandSettings } = useBrand();
-  const isEs = locale === 'es';
+  const { tours, loading } = useTourList();
   const say = (texts: { en: string; es: string; de: string; fr: string }) => localeText(locale, texts);
-  const [ratingValue, setRatingValue] = useState<string>('—');
+  const [rating, setRating] = useState<{ average: number; count: number } | null>(null);
 
   useEffect(() => {
     let active = true;
-
-    const load = async () => {
+    (async () => {
       const testimonials = await getPublishedTestimonials();
       if (!active) return;
       const range = brandSettings.heroRatingRange ?? { min: 3, max: 5 };
-      const result = getRatingVisibility(testimonials, {
-        enabled: brandSettings.heroRatingEnabled,
-        min: range.min,
-        max: range.max,
-      });
-      setRatingValue(result.visible && result.average !== null ? result.average.toFixed(2) : '—');
+      const result = getRatingVisibility(testimonials, { enabled: brandSettings.heroRatingEnabled, min: range.min, max: range.max });
+      setRating(result.visible && result.average !== null ? { average: result.average, count: testimonials.length } : null);
+    })();
+    return () => {
+      active = false;
     };
-
-    void load();
-    return () => { active = false; };
   }, [brandSettings.heroRatingEnabled, brandSettings.heroRatingRange]);
 
-  const ratingFact = {
-    value: ratingValue,
-    label: say({ en: 'average guest rating', es: 'valoración media', de: 'durchschnittliche Gästebewertung', fr: 'note moyenne des voyageurs' }),
-    art: <Starfish className="h-11 w-11" />,
-    tone: 'from-[#E6F6F9] to-[#A9E4EE]',
-  };
+  const chat = whatsappLink(brandSettings.phoneNumber, locale, brandSettings.brandName);
 
-  const facts = [
+  const tiles: Tile[] = [
     {
-      value: catalogue.length > 0 ? String(catalogue.length) : '—',
+      key: 'tours',
+      icon: <MdExplore className="h-6 w-6" />,
+      iconClass: 'bg-sky-light text-sky-dark',
+      value: loading && tours.length === 0 ? <span className="inline-block h-8 w-10 animate-pulse rounded bg-ink/10 align-middle" /> : tours.length,
       label: say({ en: 'curated excursions', es: 'excursiones seleccionadas', de: 'ausgewählte Ausflüge', fr: 'excursions sélectionnées' }),
-      art: <Sailboat className="h-12 w-12" />,
-      tone: 'from-[#FFF3B0] to-[#FFDD6E]',
+      action: say({ en: 'Browse them all', es: 'Ver todas', de: 'Alle ansehen', fr: 'Tout voir' }),
+      render: (children, className) => <Link to="/tours" className={className}>{children}</Link>,
     },
-    ...(ratingValue !== '—' ? [ratingFact] : []),
     {
+      key: 'rating',
+      icon: rating ? <FaStar className="h-5 w-5" /> : <MdRateReview className="h-6 w-6" />,
+      iconClass: 'bg-mango-light text-mango-dark',
+      value: rating ? (
+        <span className="inline-flex items-baseline gap-1.5">
+          {rating.average.toFixed(1)}
+          <span className="font-sans text-sm font-semibold text-ink-light">/ 5</span>
+        </span>
+      ) : (
+        <span className="flex gap-0.5 text-mango" aria-label="5/5">
+          {[0, 1, 2, 3, 4].map((star) => (
+            <FaStar key={star} className="h-5 w-5" aria-hidden="true" />
+          ))}
+        </span>
+      ),
+      label: rating
+        ? say({ en: 'average guest rating', es: 'valoración media', de: 'durchschnittliche Gästebewertung', fr: 'note moyenne des voyageurs' })
+        : say({ en: 'tell us how it went', es: 'cuéntanos qué tal', de: 'wie war es?', fr: 'racontez-nous' }),
+      action: say({ en: 'Leave a review', es: 'Deja tu reseña', de: 'Bewertung schreiben', fr: 'Laisser un avis' }),
+      render: (children, className) => (
+        <a
+          href="#reviews"
+          onClick={(event) => {
+            event.preventDefault();
+            openReview();
+          }}
+          className={className}
+        >
+          {children}
+        </a>
+      ),
+    },
+    {
+      key: 'whatsapp',
+      icon: <FaWhatsapp className="h-6 w-6" />,
+      iconClass: 'bg-[#25D366] text-white',
       value: '24/7',
-      label: say({ en: 'WhatsApp response', es: 'respuesta por WhatsApp', de: 'Antwort per WhatsApp', fr: 'réponse sur WhatsApp' }),
-      art: <Cocktail className="h-11 w-11" />,
-      tone: 'from-[#FFE4DC] to-[#FF9E8A]',
+      label: say({ en: 'WhatsApp replies', es: 'respuesta por WhatsApp', de: 'Antwort per WhatsApp', fr: 'réponse sur WhatsApp' }),
+      action: say({ en: 'Start a chat', es: 'Escribir ahora', de: 'Chat starten', fr: 'Écrire maintenant' }),
+      render: (children, className) =>
+        chat ? (
+          <a href={chat} target="_blank" rel="noreferrer" onClick={() => track('whatsapp', { source: 'facts', locale })} className={className}>
+            {children}
+          </a>
+        ) : (
+          <Link to="/contact" className={className}>{children}</Link>
+        ),
     },
     {
-      value: say({ en: 'Included', es: 'Incluido', de: 'Inklusive', fr: 'Inclus' }),
-      label: say({ en: 'hotel pick-up & drop-off', es: 'recogida en el hotel', de: 'Abholung & Rückfahrt zum Hotel', fr: 'aller-retour depuis l’hôtel' }),
-      art: <Hibiscus className="h-11 w-11" />,
-      tone: 'from-[#EEF7E2] to-[#B4D98A]',
+      key: 'pickup',
+      icon: <MdAirportShuttle className="h-6 w-6" />,
+      iconClass: 'bg-lagoon-light text-lagoon-dark',
+      value: say({ en: 'Included', es: 'Incluida', de: 'Inklusive', fr: 'Incluse' }),
+      label: say({ en: 'hotel pick-up & drop-off', es: 'recogida y regreso al hotel', de: 'Abholung & Rückfahrt zum Hotel', fr: 'aller-retour depuis l’hôtel' }),
+      action: say({ en: 'Book a transfer', es: 'Reservar traslado', de: 'Transfer buchen', fr: 'Réserver un transfert' }),
+      render: (children, className) => <Link to="/transport" className={className}>{children}</Link>,
     },
   ];
 
   return (
-    <section className="relative z-10 bg-paper">
-      <div className="section-shell grid grid-cols-2 gap-x-5 gap-y-7 pb-14 pt-8 sm:gap-8 md:grid-cols-4">
-        {facts.map((fact, index) => (
-          <motion.div
-            key={fact.label}
-            initial={{ opacity: 0, y: 24, rotate: index % 2 ? 4 : -4 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ type: 'spring', stiffness: 120, damping: 14, delay: index * 0.08 }}
-            whileHover={{ y: -6, rotate: index % 2 ? 2 : -2 }}
-            className={`flex aspect-[1.15] flex-col items-center justify-center bg-gradient-to-br ${fact.tone} ${SHAPES[index]} border-[3px] border-ink px-3 text-center shadow-ink`}
-          >
-            <span className="mb-1.5">{fact.art}</span>
-            <div className="font-display text-2xl font-bold leading-none text-ink sm:text-3xl">{fact.value}</div>
-            <div className="mt-1.5 max-w-[9rem] text-[0.64rem] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
-              {fact.label}
-            </div>
-          </motion.div>
-        ))}
+    <section className="relative z-10 bg-paper pb-4">
+      <div className="section-shell">
+        <div className="-mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-ink-lg sm:-mt-12 lg:grid-cols-4">
+          {tiles.map((tile, index) => (
+            <React.Fragment key={tile.key}>
+              {tile.render(
+                <>
+                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${tile.iconClass} transition-transform duration-300 group-hover:scale-110`} aria-hidden="true">
+                    {tile.icon}
+                  </span>
+                  <span className="mt-3 block font-display text-[2rem] font-semibold leading-none text-ink sm:text-[2.3rem]">{tile.value}</span>
+                  <span className="mt-1.5 block text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-soft">{tile.label}</span>
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-sky-dark">
+                    {tile.action}
+                    <MdArrowForward className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </>,
+                `group flex flex-col items-start p-5 no-underline transition-colors hover:bg-paper sm:p-7 ${index % 2 === 0 ? 'border-r border-ink/10' : ''} ${index < 2 ? 'border-b border-ink/10 lg:border-b-0' : ''} ${index === 1 ? 'lg:border-r' : ''}`
+              )}
+            </React.Fragment>
+          ))}
+        </div>
       </div>
     </section>
   );

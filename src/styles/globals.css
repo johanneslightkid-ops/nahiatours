@@ -3,74 +3,74 @@
 @tailwind utilities;
 
 /* ══════════════════════════════════════════════════════════════════════════
-   EL CORTECITO TOURS — LA GALERÍA
+   N&I TRANSPORT PUNTA CANA — NOAH & IAN
    ──────────────────────────────────────────────────────────────────────────
-   A walk through a painter's gallery on a colonial street. Three rules:
+   A grown-up travel company. Three rules:
 
-     1. Painted, not printed. Flat fields of colour with a confident indigo
-        contour and a small hard offset — the way Cándido Bidó outlines a
-        sun, a house, a bird. No glass, no blur.
-     2. The palette is the island's: Bidó's ultramarine and sun yellow,
-        larimar, flamboyán, cane, mamey, bougainvillea, on primed canvas.
-     3. Everything that moves moves `transform` or `opacity`, slowly, like
-        shutters in a breeze or a sun turning. Nothing repaints per frame.
+     1. Quiet surfaces. White and ivory panels with a hairline border and a
+        soft, low shadow; photography carries the colour.
+     2. The palette is the logo's: badge navy, royal blue and the gold of the
+        ampersand, with a Caribbean teal. Colour is an accent, not a field.
+     3. Everything that moves moves `transform` or `opacity`, briefly.
+        Nothing repaints per frame, nothing sways for its own sake.
 
    The class names are the ones every branch's shared markup asks for — only
    what they look like is this site's own.
    ══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --ink: #1d2346;
-  --ink-soft: #4a5175;
-  --ink-light: #8a8fad;
+  --ink: #0b1f3a;
+  --ink-soft: #4a5a72;
+  --ink-light: #8c99ad;
 
-  --paper: #f7efe1;
-  --paper-warm: #f0e2c8;
-  --paper-deep: #e2cda6;
-  --card: #fffbf3;
+  --paper: #f7f5f0;
+  --paper-warm: #efebe3;
+  --paper-deep: #ddd6c8;
+  --card: #ffffff;
 
-  --mango: #f5b921;
-  --mango-light: #ffdd6e;
-  --mango-dark: #c98a06;
+  --mango: #d9a92b;
+  --mango-light: #f5e3ae;
+  --mango-dark: #a87f12;
 
-  --hibiscus: #e5482f;
-  --hibiscus-light: #ff9e8a;
-  --hibiscus-dark: #b3301d;
+  --hibiscus: #c4553f;
+  --hibiscus-light: #f2c2b8;
+  --hibiscus-dark: #9a3c2a;
 
-  --lagoon: #3fafc9;
-  --lagoon-light: #a9e4ee;
-  --lagoon-dark: #1f7d94;
+  --lagoon: #2b8a96;
+  --lagoon-light: #cbe8ea;
+  --lagoon-dark: #1d6670;
 
-  --sky: #2f4fd1;
-  --sky-light: #a9baf5;
-  --sky-dark: #1a2f94;
+  --sky: #1f4e9e;
+  --sky-light: #cfdcf2;
+  --sky-dark: #163a78;
 
-  --jungle: #4f9136;
-  --jungle-light: #b4d98a;
-  --jungle-dark: #2f611e;
+  --jungle: #1f8a4c;
+  --jungle-light: #d3eadb;
+  --jungle-dark: #166437;
 
-  --sunset: #ee7a3c;
-  --grape: #bf3a8f;
-  --abyss: #141a3c;
+  --sunset: #d9792b;
+  --grape: #6b4e8c;
+  --abyss: #071426;
 
-  --line: rgb(29 35 70 / 0.18);
-  /* The painter's offset, in three sizes. */
-  --shade-sm: 3px 3px 0 0 rgb(29 35 70 / 0.9);
-  --shade: 5px 5px 0 0 rgb(29 35 70 / 0.9);
-  --shade-lg: 8px 8px 0 0 rgb(29 35 70 / 0.9);
+  --line: rgb(11 31 58 / 0.12);
+  --line-strong: rgb(11 31 58 / 0.22);
+  /* Soft, low shadows in three sizes. */
+  --shade-sm: 0 1px 2px rgb(11 31 58 / 0.06), 0 2px 8px -2px rgb(11 31 58 / 0.08);
+  --shade: 0 2px 4px rgb(11 31 58 / 0.04), 0 10px 24px -8px rgb(11 31 58 / 0.14);
+  --shade-lg: 0 4px 8px rgb(11 31 58 / 0.04), 0 18px 40px -12px rgb(11 31 58 / 0.2);
 
-  /* Hand-cut paper: corners that are almost, never exactly, square. */
-  --cut-a: 14px 20px 12px 18px / 18px 12px 20px 14px;
-  --cut-b: 20px 12px 18px 14px / 12px 18px 14px 20px;
+  --cut-a: 16px;
+  --cut-b: 16px;
   --pebble-a: var(--cut-a);
   --pebble-b: var(--cut-b);
-  --leaf: 40px 8px 40px 8px;
+  --leaf: 16px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* A brushed edge, used as a mask on colour bands (top and bottom). */
-  --brush-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V14c40-6 70 4 118 1s70-12 122-8 64 10 112 9 88-14 140-11 58 12 104 10 82-13 132-10 76 11 126 9 66-9 118-8 70 9 118 6 52-6 70-5L1200 12V40z' fill='black'/%3E%3C/svg%3E");
+  --brush-edge: none;
+  /* Height of the sticky header (utility bar + main bar). */
+  --header-h: 6.25rem;
 }
 
 * {
@@ -89,7 +89,7 @@ body {
 
 body {
   min-height: 100vh;
-  font-family: 'Figtree', system-ui, sans-serif;
+  font-family: 'Manrope', system-ui, sans-serif;
   font-weight: 500;
   color: var(--ink);
   background-color: transparent;
@@ -105,7 +105,7 @@ body::before {
   pointer-events: none;
   opacity: 0.6;
   background-image:
-    repeating-linear-gradient(0deg, rgb(29 35 70 / 0.028) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgb(11 31 58 / 0.028) 0 1px, transparent 1px 4px),
     repeating-linear-gradient(90deg, rgb(201 138 6 / 0.035) 0 1px, transparent 1px 5px);
 }
 
@@ -116,7 +116,7 @@ h4,
 h5,
 h6,
 .font-lobster {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.005em;
   line-height: 1.06;
@@ -134,7 +134,7 @@ h3.font-extrabold,
 h1.font-bold,
 h2.font-bold,
 h3.font-bold {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 400;
 }
 
@@ -163,7 +163,7 @@ textarea,
 select {
   color: var(--ink);
   background: var(--card);
-  border-color: rgb(29 35 70 / 0.28);
+  border-color: rgb(11 31 58 / 0.28);
 }
 
 input:focus,
@@ -182,7 +182,7 @@ select:focus {
 
 /* A painter's signature in the corner: the handwritten note. */
 .hand-note {
-  font-family: 'Caveat', cursive;
+  font-family: 'Manrope', system-ui, sans-serif;
   font-weight: 700;
   font-size: 1.35rem;
   line-height: 1.1;
@@ -215,7 +215,7 @@ select:focus {
   height: 0.45em;
   border-radius: 6px 14px 8px 12px;
   background: var(--mango-light);
-  transform: rotate(-1.2deg);
+  transform: rotate(0deg);
 }
 
 /* The emoji above a section heading: a small framed painting. */
@@ -226,14 +226,14 @@ select:focus {
   height: 4.25rem;
   font-size: 2rem;
   background: var(--card);
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--cut-a);
   box-shadow: var(--shade-sm), inset 0 0 0 5px var(--mango-light);
-  transform: rotate(-3deg);
+  transform: rotate(0deg);
 }
 
 .lobster-header {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   color: var(--ink);
 }
 
@@ -255,7 +255,7 @@ select:focus {
 }
 
 .cove-section {
-  background: linear-gradient(180deg, var(--paper-warm) 0%, #f3dcc4 100%);
+  background: linear-gradient(180deg, var(--paper-warm) 0%, #efe7da 100%);
 }
 
 .bay-section {
@@ -265,12 +265,12 @@ select:focus {
 }
 
 .dawn-section {
-  background: linear-gradient(180deg, #ffe6a8 0%, var(--paper) 100%);
+  background: linear-gradient(180deg, #f7f0dc 0%, var(--paper) 100%);
 }
 
 /* Late afternoon over the bay: Bidó's blue going to mamey. */
 .sunset-section {
-  background: linear-gradient(180deg, var(--sky-dark) 0%, var(--sky) 38%, #7a5bc4 62%, var(--sunset) 100%);
+  background: linear-gradient(180deg, var(--sky-dark) 0%, var(--sky) 38%, #24457f 62%, var(--sunset) 100%);
   color: #fff;
 }
 
@@ -282,7 +282,7 @@ select:focus {
     radial-gradient(2px 2px at 58% 22%, rgb(255 255 255 / 0.8), transparent 60%),
     radial-gradient(1.5px 1.5px at 76% 12%, rgb(255 255 255 / 0.7), transparent 60%),
     radial-gradient(2px 2px at 88% 30%, rgb(255 255 255 / 0.8), transparent 60%),
-    linear-gradient(180deg, var(--abyss) 0%, #263068 70%, #33407f 100%);
+    linear-gradient(180deg, var(--abyss) 0%, #12284a 70%, #1b3560 100%);
   color: #fff;
 }
 
@@ -354,7 +354,7 @@ select:focus {
 .home-feature-card,
 .hero-glass {
   background: var(--card);
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--cut-a);
   box-shadow: var(--shade);
 }
@@ -365,7 +365,7 @@ select:focus {
 }
 
 .artsy-glass-card:hover {
-  transform: translate(-2px, -3px) rotate(-0.3deg);
+  transform: translate(-2px, -3px) rotate(0deg);
   box-shadow: var(--shade-lg);
 }
 
@@ -373,25 +373,25 @@ select:focus {
 .home-feature-card {
   position: relative;
   border-radius: var(--cut-b);
-  box-shadow: 6px 6px 0 0 var(--mango);
+  box-shadow: var(--shade);
   transition: transform 0.35s var(--ease-out);
 }
 
 .home-feature-card:hover {
-  transform: translateY(-4px) rotate(0.4deg);
+  transform: translateY(-4px) rotate(0deg);
 }
 
 .home-feature-card::before {
   content: '';
   position: absolute;
   inset: 8px;
-  border: 1.5px dashed rgb(29 35 70 / 0.25);
+  border: 1.5px dashed rgb(11 31 58 / 0.25);
   border-radius: inherit;
   pointer-events: none;
 }
 
 .sticker-card {
-  transform: rotate(-1.2deg);
+  transform: rotate(0deg);
 }
 
 .story-copy-card {
@@ -404,7 +404,7 @@ select:focus {
   position: relative;
   overflow: hidden;
   background: var(--card);
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 6px;
   box-shadow: var(--shade), inset 0 0 0 8px var(--card);
   padding: 8px;
@@ -430,7 +430,7 @@ select:focus {
   position: relative;
   display: inline-block;
   padding: 0.55rem 1.1rem;
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--cut-b);
   box-shadow: var(--shade-sm);
   background: var(--mango-light);
@@ -454,7 +454,7 @@ select:focus {
   padding: 0.85rem 1.6rem;
   font-weight: 800;
   letter-spacing: 0.01em;
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   box-shadow: var(--shade-sm);
   transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out), background-color 0.2s ease;
@@ -469,7 +469,7 @@ select:focus {
 
 .tropical-button:hover {
   transform: translate(-1px, -2px);
-  box-shadow: 5px 5px 0 0 var(--ink);
+  box-shadow: var(--shade);
   background: var(--mango-light);
   color: var(--ink);
 }
@@ -479,7 +479,7 @@ select:focus {
 .btn-lagoon:active,
 .btn-hibiscus:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 0 var(--ink);
+  box-shadow: var(--shade);
 }
 
 .tropical-button-outline {
@@ -489,7 +489,7 @@ select:focus {
 
 .tropical-button-outline:hover {
   transform: translate(-1px, -2px);
-  box-shadow: 5px 5px 0 0 var(--ink);
+  box-shadow: var(--shade);
   background: var(--lagoon-light);
   color: var(--ink);
 }
@@ -519,14 +519,14 @@ select:focus {
 /* On a dark band the offset is sun-yellow, not ink. */
 .sunset-section .tropical-button-outline,
 .reef-section .tropical-button-outline {
-  box-shadow: 3px 3px 0 0 var(--mango);
+  box-shadow: var(--shade);
 }
 
 /* ── The brand ──────────────────────────────────────────────────────────── */
 
 .brand-logo {
   position: relative;
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   background: var(--mango-light);
   box-shadow: var(--shade-sm);
 }
@@ -537,7 +537,7 @@ select:focus {
 
 .brand-name-crystal,
 .desktop-brand-name {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   line-height: 1;
   color: var(--ink);
 }
@@ -545,296 +545,6 @@ select:focus {
 /* Size comes from the sign's own classes (compact on phones), never from here. */
 .desktop-brand-name {
   font-size: 1.65rem;
-}
-
-/* ── Navigation: the shutters of a colonial street ──────────────────────── */
-/*
- * Each destination is a painted window with a pair of wooden persianas.
- * On hover (or when it is the page you are on) the shutters swing open on
- * their hinges and the room behind shows its colour and its name. The
- * swing is a 3-D rotate of each leaf — transform only.
- */
-
-.ventana {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 5.6rem;
-  text-decoration: none;
-  color: var(--ink);
-  perspective: 420px;
-}
-
-.ventana-frame {
-  position: relative;
-  width: 4.6rem;
-  height: 4.4rem;
-  border: 3px solid var(--ink);
-  border-radius: 2.2rem 2.2rem 4px 4px;
-  background: var(--room, var(--mango-light));
-  box-shadow: var(--shade-sm);
-  overflow: hidden;
-}
-
-/* What is in the room: the icon, painted on the back wall. */
-.ventana-room {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding-top: 0.6rem;
-  font-size: 1.65rem;
-  color: var(--ink);
-}
-
-.ventana-leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background:
-    repeating-linear-gradient(180deg, rgb(29 35 70 / 0.32) 0 2px, transparent 2px 7px),
-    var(--shutter, var(--sky));
-  border: 0 solid var(--ink);
-  transition: transform 0.55s var(--ease-spring);
-  backface-visibility: hidden;
-}
-
-.ventana-leaf-l {
-  left: 0;
-  border-right-width: 2px;
-  transform-origin: 0 50%;
-  border-top-left-radius: 2.2rem;
-}
-
-.ventana-leaf-r {
-  right: 0;
-  border-left-width: 2px;
-  transform-origin: 100% 50%;
-  border-top-right-radius: 2.2rem;
-}
-
-.ventana:hover .ventana-leaf-l,
-.ventana:focus-visible .ventana-leaf-l,
-.ventana[data-active='true'] .ventana-leaf-l {
-  transform: rotateY(-108deg);
-}
-
-.ventana:hover .ventana-leaf-r,
-.ventana:focus-visible .ventana-leaf-r,
-.ventana[data-active='true'] .ventana-leaf-r {
-  transform: rotateY(108deg);
-}
-
-/* The sill and the name painted under the window. */
-.ventana-sill {
-  width: 5.2rem;
-  height: 0.45rem;
-  margin-top: -2px;
-  border: 2.5px solid var(--ink);
-  border-radius: 3px;
-  background: var(--card);
-}
-
-.ventana-name {
-  margin-top: 0.35rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
-.ventana-note {
-  margin-top: 0.15rem;
-  font-family: 'Caveat', cursive;
-  font-size: 0.95rem;
-  line-height: 1;
-  color: var(--ink-soft);
-}
-
-.ventana[data-active='true'] .ventana-name {
-  color: var(--hibiscus-dark);
-}
-
-/* Flowers in the window box, for the page you are on. */
-.ventana[data-active='true'] .ventana-sill::after {
-  content: '✿ ✿ ✿';
-  position: relative;
-  top: -0.95rem;
-  display: block;
-  text-align: center;
-  font-size: 0.7rem;
-  letter-spacing: 0.25em;
-  color: var(--hibiscus);
-}
-
-/* A hanging sign for the cart, between two windows. */
-.ventana-count {
-  position: absolute;
-  top: -0.35rem;
-  right: 0.2rem;
-  z-index: 3;
-}
-
-/* The street behind the windows: a run of painted housefronts. */
-.fachada {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg,
-      #f2c94c 0 12%, #e98aa8 12% 23%, #8fd3df 23% 35%, #f6a75a 35% 47%,
-      #b9d98f 47% 58%, #f2c94c 58% 69%, #c9a7e8 69% 80%, #8fd3df 80% 90%, #f6a75a 90% 100%);
-  opacity: 0.22;
-}
-
-.nav-link-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.95rem;
-  font-weight: 800;
-  color: var(--ink);
-  border: 2.5px solid transparent;
-  border-radius: 999px;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.nav-link-pill:hover {
-  border-color: var(--ink);
-  background: var(--mango-light);
-}
-
-.nav-link-pill-active {
-  border-color: var(--ink);
-  background: var(--mango);
-  box-shadow: var(--shade-sm);
-}
-
-/* ── Language: a painted sun with the four languages around it ──────────── */
-
-.language-compass {
-  position: relative;
-  width: 5.6rem;
-  height: 5.6rem;
-  flex: none;
-  border-radius: 50%;
-  border: 3px solid var(--ink);
-  box-shadow: var(--shade-sm);
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* The flag colours stay as the wash; the sun sits over them. */
-.compass-rings {
-  position: absolute;
-  inset: 0.85rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--mango-light) 0 52%, var(--mango) 53% 100%);
-  border: 2.5px solid var(--ink);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.compass-rings::before {
-  content: '';
-  position: absolute;
-  inset: -0.75rem;
-  border-radius: 50%;
-  background: repeating-conic-gradient(rgb(29 35 70 / 0.5) 0 4deg, transparent 4deg 30deg);
-  -webkit-mask: radial-gradient(circle, transparent 0 62%, black 63% 100%);
-  mask: radial-gradient(circle, transparent 0 62%, black 63% 100%);
-  animation: spin 60s linear infinite;
-}
-
-.compass-needle {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: 50%;
-  width: 0.4rem;
-  height: 1.55rem;
-  transform-origin: 50% 100%;
-  clip-path: polygon(50% 0, 100% 100%, 50% 86%, 0 100%);
-  background: var(--hibiscus);
-  transition: transform 0.6s var(--ease-spring);
-}
-
-.compass-needle-north { transform: translate(-50%, -100%) rotate(0); }
-.compass-needle-east { transform: translate(-50%, -100%) rotate(90deg); }
-.compass-needle-south { transform: translate(-50%, -100%) rotate(180deg); }
-.compass-needle-west { transform: translate(-50%, -100%) rotate(-90deg); }
-
-.compass-language {
-  position: absolute;
-  z-index: 3;
-  padding: 0.05rem 0.2rem;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: #fff;
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  line-height: 1;
-  text-shadow: 0 0 2px var(--ink), 1px 1px 0 var(--ink);
-  transition: transform 0.25s var(--ease-spring);
-}
-
-.compass-language.active {
-  background: var(--card);
-  color: var(--ink);
-  text-shadow: none;
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
-.compass-language-north { left: 50%; top: 0.18rem; transform: translateX(-50%); }
-.compass-language-east { right: 0.12rem; top: 50%; transform: translateY(-50%); }
-.compass-language-south { bottom: 0.18rem; left: 50%; transform: translateX(-50%); }
-.compass-language-west { left: 0.12rem; top: 50%; transform: translateY(-50%); }
-.compass-language-north:hover,
-.compass-language-south:hover { transform: translateX(-50%) scale(1.15); }
-.compass-language-east:hover,
-.compass-language-west:hover { transform: translateY(-50%) scale(1.15); }
-
-.compass-sound {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  width: 1.9rem;
-  height: 1.9rem;
-  place-items: center;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.compass-sound button {
-  width: 1.7rem !important;
-  height: 1.7rem !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--ink) !important;
-}
-
-.language-toggle {
-  @apply inline-flex items-center rounded-full p-1;
-  background: var(--card);
-  border: 2.5px solid var(--ink);
-  box-shadow: var(--shade-sm);
-}
-
-.language-toggle-button {
-  @apply inline-flex h-9 min-w-[46px] items-center justify-center rounded-full px-3.5 text-sm font-extrabold;
-  color: var(--ink);
-}
-
-.language-toggle-button.active {
-  background: var(--sky);
-  color: #fff;
 }
 
 /* ── Badges ─────────────────────────────────────────────────────────────── */
@@ -849,9 +559,9 @@ select:focus {
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  border: 2.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 6px 12px 6px 12px;
-  box-shadow: 2px 2px 0 0 var(--ink);
+  box-shadow: var(--shade);
   background: var(--mango-light);
   color: var(--ink);
 }
@@ -867,7 +577,7 @@ select:focus {
 .pathway-card-dark {
   position: relative;
   overflow: hidden;
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--cut-a);
   box-shadow: var(--shade);
   background: var(--card);
@@ -892,65 +602,6 @@ select:focus {
   color: #fff;
 }
 
-/* ── Hero: the painting and its frame ───────────────────────────────────── */
-
-.hero-media-window {
-  position: relative;
-  overflow: hidden;
-  border: 4px solid var(--ink);
-  border-radius: 46% 46% 6px 6px / 30% 30% 6px 6px;
-  box-shadow: var(--shade-lg);
-  background: var(--sky);
-}
-
-.hero-polaroid,
-.hero-polaroid-main,
-.hero-polaroid-small {
-  position: relative;
-  background: var(--card);
-  border: 3px solid var(--ink);
-  padding: 8px 8px 30px;
-  box-shadow: var(--shade);
-}
-
-.hero-polaroid-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6px;
-  text-align: center;
-  font-family: 'Caveat', cursive;
-  font-size: 1.1rem;
-  color: var(--ink);
-}
-
-/* Bidó's sun: a disc and a ring of rays that turns very slowly. */
-.sol {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff3b0 0 30%, var(--mango-light) 31% 62%, var(--mango) 63% 100%);
-  border: 4px solid var(--ink);
-}
-
-.sol-rays {
-  position: absolute;
-  inset: -34%;
-  border-radius: 50%;
-  background: repeating-conic-gradient(var(--mango) 0 7deg, transparent 7deg 22deg);
-  -webkit-mask: radial-gradient(circle, transparent 0 46%, black 47% 72%, transparent 73%);
-  mask: radial-gradient(circle, transparent 0 46%, black 47% 72%, transparent 73%);
-  animation: spin 90s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sol-rays,
-  .compass-rings::before {
-    animation: none;
-  }
-  .ventana-leaf {
-    transition: none;
-  }
-}
 /* ══════════════════════════════════════════════════════════════════════════
    Plan My Day — night lagoon
    ══════════════════════════════════════════════════════════════════════════ */
@@ -974,8 +625,8 @@ select:focus {
   border-radius: var(--pebble-a);
   background:
     radial-gradient(circle at 90% 0%, rgb(169 228 238 / 0.18) 0%, transparent 40%),
-    linear-gradient(170deg, #263068 0%, var(--abyss) 100%);
-  color: #f7efe1;
+    linear-gradient(170deg, #12284a 0%, var(--abyss) 100%);
+  color: #f7f5f0;
   box-shadow: var(--shade-lg);
 }
 
@@ -1007,7 +658,7 @@ select:focus {
 }
 
 .planner-option[data-selected='true'] {
-  background: linear-gradient(135deg, #fff3c4, var(--mango-light));
+  background: linear-gradient(135deg, #faf3dc, var(--mango-light));
   border-color: var(--mango);
 }
 
@@ -1057,7 +708,7 @@ select:focus {
 
 .planner-cta {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-extrabold tracking-wide;
-  background: linear-gradient(135deg, #ffdd6e 0%, #f5b921 55%, #ee7a3c 100%);
+  background: linear-gradient(135deg, #f5e3ae 0%, #d9a92b 55%, #d9792b 100%);
   color: var(--ink);
   box-shadow: 0 10px 24px -12px rgb(201 138 6 / 0.75);
   transition: transform 0.35s var(--ease-spring);
@@ -1067,12 +718,12 @@ select:focus {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold tracking-wide;
   border: 1.5px solid rgb(247 239 225 / 0.6);
   background: transparent;
-  color: #f7efe1;
+  color: #f7f5f0;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .planner-cta-ghost:hover {
-  background: #f7efe1;
+  background: #f7f5f0;
   color: var(--ink);
 }
 
@@ -1106,9 +757,9 @@ select:focus {
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* Cards drift like things floating in a slow current. */
-@keyframes float1 { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.4deg); } 50% { transform: translate3d(0, -6px, 0) rotate(0.4deg); } }
-@keyframes float2 { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0.5deg); } 50% { transform: translate3d(0, -5px, 0) rotate(-0.4deg); } }
-@keyframes float3 { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.6deg); } 50% { transform: translate3d(0, -7px, 0) rotate(0.3deg); } }
+@keyframes float1 { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -6px, 0) rotate(0deg); } }
+@keyframes float2 { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -5px, 0) rotate(0deg); } }
+@keyframes float3 { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -7px, 0) rotate(0deg); } }
 
 .animate-wave-sway-1 { animation: float1 8s ease-in-out infinite; }
 .animate-wave-sway-2 { animation: float2 9.5s ease-in-out infinite; animation-delay: -1.5s; }
@@ -1155,8 +806,8 @@ select:focus {
 
 /* Leaves breathe in the trade wind. The pivot is set per element. */
 @keyframes frondSway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(0deg); }
 }
 
 .animate-frond,
@@ -1187,8 +838,8 @@ select:focus {
 }
 
 @keyframes swimBob {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
-  50% { transform: translate3d(0, -14px, 0) rotate(2deg); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(0deg); }
 }
 
 @keyframes tailBeat {
@@ -1350,7 +1001,7 @@ select:focus {
   position: relative;
   border-radius: var(--pebble-a);
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, #fffbf3 0%, #fbf3e4 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fbf3e4 100%);
   padding: 1.25rem;
   box-shadow: var(--shade-sm), var(--shade);
 }
@@ -1544,7 +1195,7 @@ select:focus {
   position: relative;
   overflow: hidden;
   border-radius: 30px 22px 30px 22px;
-  background: #fffbf3;
+  background: #ffffff;
   border: 1px solid var(--line);
   box-shadow: var(--shade-sm), var(--shade-lg);
 }
@@ -1565,7 +1216,7 @@ select:focus {
   position: relative;
   height: 0;
   margin: 0 1.25rem;
-  border-top: 2px dashed rgb(29 35 70 / 0.18);
+  border-top: 2px dashed rgb(11 31 58 / 0.18);
 }
 
 .transfer-pass-tear::before,
@@ -1602,7 +1253,7 @@ select:focus {
   gap: 0.75rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #fffbf3;
+  background: #ffffff;
   padding: 0.55rem 0.6rem 0.55rem 1.25rem;
   box-shadow: var(--shade-lg);
   transition: transform 0.35s var(--ease-out), opacity 0.25s;
@@ -1647,7 +1298,7 @@ select:focus {
 }
 
 .planner-stones::before {
-  background: rgb(29 35 70 / 0.12);
+  background: rgb(11 31 58 / 0.12);
 }
 
 .planner-stones-fill {
@@ -1665,7 +1316,7 @@ select:focus {
   border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
   background: var(--paper);
   font-size: 1rem;
-  box-shadow: 0 0 0 2px rgb(29 35 70 / 0.12);
+  box-shadow: 0 0 0 2px rgb(11 31 58 / 0.12);
   transition: transform 0.35s var(--ease-spring), opacity 0.3s ease;
 }
 
@@ -1776,133 +1427,6 @@ select:focus {
   }
 }
 
-/* ── The patio: the menu, opened onto an old house in the Zona Colonial ─── */
-/*
- * Everything here moves by transform alone. The wall itself is a static SVG
- * (src/components/layout/PatioScene.tsx), drawn only while the menu is open.
- */
-
-.frond-sway {
-  transform-box: fill-box;
-  transform-origin: 0% 0%;
-  animation: frondHang 7s ease-in-out infinite;
-}
-.frond-sway-slow {
-  animation-duration: 9.5s;
-  animation-delay: -3s;
-}
-@keyframes frondHang {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(2.6deg); }
-}
-
-.mariposa {
-  position: absolute;
-  display: block;
-  will-change: transform;
-}
-.mariposa-a { animation: mariposaA 17s ease-in-out infinite; }
-.mariposa-b { animation: mariposaB 21s ease-in-out infinite; }
-.mariposa-c { animation: mariposaC 19s ease-in-out infinite; }
-.mariposa-wing {
-  transform-box: fill-box;
-  transform-origin: 100% 50%;
-  animation: mariposaFlap 0.34s ease-in-out infinite alternate;
-}
-.mariposa-wing-r {
-  transform-origin: 0% 50%;
-}
-@keyframes mariposaFlap {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0.25); }
-}
-@keyframes mariposaA {
-  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
-  25% { transform: translate(9vw, -6vh) rotate(14deg); }
-  50% { transform: translate(4vw, 9vh) rotate(-6deg); }
-  75% { transform: translate(-5vw, 3vh) rotate(10deg); }
-}
-@keyframes mariposaB {
-  0%, 100% { transform: translate(0, 0) rotate(12deg) scale(0.9); }
-  30% { transform: translate(-8vw, 8vh) rotate(-10deg) scale(0.9); }
-  60% { transform: translate(-3vw, 22vh) rotate(8deg) scale(0.9); }
-  80% { transform: translate(4vw, 10vh) rotate(-14deg) scale(0.9); }
-}
-@keyframes mariposaC {
-  0%, 100% { transform: translate(0, 0) rotate(6deg) scale(0.8); }
-  35% { transform: translate(10vw, -10vh) rotate(-12deg) scale(0.8); }
-  65% { transform: translate(-6vw, -16vh) rotate(10deg) scale(0.8); }
-}
-
-/* Pools of colour behind the logo and the compass, each turning on its own. */
-.pool { will-change: transform; }
-.pool-a { animation: poolTurn 46s linear infinite; }
-.pool-b { animation: poolTurn 58s linear infinite reverse; }
-.pool-c { animation: poolTurn 34s linear infinite; }
-@keyframes poolTurn {
-  0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.06); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-
-/* Logo and compass, carried along a wobbly path — never quite on a grid. */
-.wobble-a { animation: wobbleA 9s ease-in-out infinite; }
-.wobble-b { animation: wobbleB 11.5s ease-in-out infinite; }
-@keyframes wobbleA {
-  0%, 100% { transform: translate(0, 0) rotate(-3deg); }
-  20% { transform: translate(7px, -9px) rotate(1.5deg); }
-  45% { transform: translate(-3px, -14px) rotate(-1deg); }
-  70% { transform: translate(-9px, -4px) rotate(3deg); }
-  85% { transform: translate(-2px, 5px) rotate(-1deg); }
-}
-@keyframes wobbleB {
-  0%, 100% { transform: translate(0, 0) rotate(4deg); }
-  25% { transform: translate(-8px, 6px) rotate(-2deg); }
-  50% { transform: translate(5px, 12px) rotate(2deg); }
-  75% { transform: translate(10px, -3px) rotate(-3deg); }
-}
-
-/* The contact buttons stay put; what is around them moves. */
-.contact-rays {
-  animation: poolTurn 24s linear infinite;
-}
-.contact-ping {
-  animation: contactPing 2.6s ease-out infinite;
-}
-@keyframes contactPing {
-  0% { transform: scale(1); opacity: 0.55; }
-  80%, 100% { transform: scale(1.35); opacity: 0; }
-}
-.contact-ring {
-  transform-origin: 50% 0%;
-  animation: contactRing 3.2s ease-in-out infinite;
-}
-@keyframes contactRing {
-  0%, 70%, 100% { transform: rotate(0deg); }
-  74% { transform: rotate(-16deg); }
-  78% { transform: rotate(14deg); }
-  82% { transform: rotate(-10deg); }
-  86% { transform: rotate(6deg); }
-}
-.contact-spark {
-  animation: twinkle 2.4s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .frond-sway,
-  .mariposa,
-  .mariposa-wing,
-  .pool,
-  .wobble-a,
-  .wobble-b,
-  .contact-rays,
-  .contact-ping,
-  .contact-ring,
-  .contact-spark {
-    animation: none !important;
-  }
-}
-
 /* ── The tour page: a painting on the wall, and the ticket beside it ─────── */
 /*
  * Layout lives in the shared components (src/components/details/*); this is
@@ -1912,7 +1436,7 @@ select:focus {
 .dv-nav-plan,
 .dv-nav-back,
 .dv-nav-step {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   box-shadow: var(--shade-sm);
   color: var(--ink);
   font-weight: 800;
@@ -1923,7 +1447,7 @@ select:focus {
   border-radius: 999px;
   background: var(--mango);
   padding: 0.6rem 1.15rem;
-  transform: rotate(-1.5deg);
+  transform: rotate(0deg);
 }
 .dv-nav-back {
   border-radius: 999px;
@@ -1937,17 +1461,17 @@ select:focus {
 .dv-nav-plan:hover,
 .dv-nav-back:hover,
 .dv-nav-step:hover {
-  transform: translate(-1px, -2px) rotate(-1deg);
+  transform: translate(-1px, -2px) rotate(0deg);
 }
 
 .dv-eyebrow {
-  font-family: 'Caveat', cursive;
+  font-family: 'Manrope', system-ui, sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
   color: var(--hibiscus-dark);
 }
 .dv-title {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(2.1rem, 4.6vw, 3.6rem);
   line-height: 1.04;
   color: var(--ink);
@@ -1958,7 +1482,7 @@ select:focus {
   color: var(--ink-soft);
 }
 .dv-head-price strong {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.6rem;
   color: var(--sky-dark);
   background: linear-gradient(transparent 62%, var(--mango-light) 62%);
@@ -1966,14 +1490,14 @@ select:focus {
 
 /* The photographs hang in a frame. */
 .dv-carousel-frame {
-  border: 4px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 1.6rem 0.7rem 1.6rem 0.7rem;
   background: var(--ink);
-  box-shadow: 9px 9px 0 rgba(29, 35, 70, 0.9);
+  box-shadow: 9px 9px 0 rgba(11, 31, 58, 0.9);
 }
 .dv-carousel-arrow,
 .dv-carousel-zoom {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--mango);
   color: var(--ink);
@@ -1988,17 +1512,17 @@ select:focus {
   transform: scale(1.08);
 }
 .dv-carousel-count {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card);
   padding: 0.1rem 0.7rem;
-  font-family: 'Caveat', cursive;
+  font-family: 'Manrope', system-ui, sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--ink);
 }
 .dv-carousel-dot {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   background: var(--card);
   transition: transform 0.2s ease;
 }
@@ -2007,14 +1531,14 @@ select:focus {
   transform: scale(1.5);
 }
 .dv-carousel-thumb {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 0.9rem 0.4rem 0.9rem 0.4rem;
   opacity: 0.72;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 .dv-carousel-thumb[data-active='true'] {
   opacity: 1;
-  transform: translateY(-3px) rotate(-1.5deg);
+  transform: translateY(-3px) rotate(0deg);
   border-color: var(--hibiscus);
 }
 .dv-lightbox .dv-carousel-dot {
@@ -2023,13 +1547,13 @@ select:focus {
 
 /* Facts: little painted tiles. */
 .dv-fact {
-  border: 2.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 1rem 0.5rem 1rem 0.5rem;
   background: var(--card);
   padding: 0.8rem 0.9rem;
 }
 .dv-fact-icon {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink);
 }
@@ -2038,8 +1562,8 @@ select:focus {
 .dv-fact:nth-child(7n + 3) .dv-fact-icon { background: var(--hibiscus-light); }
 .dv-fact:nth-child(7n + 4) .dv-fact-icon { background: var(--sky-light); }
 .dv-fact:nth-child(7n + 5) .dv-fact-icon { background: var(--jungle-light); }
-.dv-fact:nth-child(7n + 6) .dv-fact-icon { background: #FFC09A; }
-.dv-fact:nth-child(7n + 7) .dv-fact-icon { background: #F2AEDB; }
+.dv-fact:nth-child(7n + 6) .dv-fact-icon { background: #f7d6b5; }
+.dv-fact:nth-child(7n + 7) .dv-fact-icon { background: #e2d7ec; }
 .dv-fact-label {
   font-size: 0.72rem;
   font-weight: 800;
@@ -2055,15 +1579,15 @@ select:focus {
 
 /* Each part of the page is a card on the wall. */
 .dv-section {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 1.5rem 0.8rem 1.5rem 0.8rem;
   background: var(--card);
   padding: clamp(1.15rem, 2.4vw, 1.75rem);
-  box-shadow: 5px 5px 0 rgba(29, 35, 70, 0.9);
+  box-shadow: 5px 5px 0 rgba(11, 31, 58, 0.9);
 }
 .dv-h2 {
   margin-bottom: 0.9rem;
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.65rem;
   line-height: 1.1;
   color: var(--ink);
@@ -2099,7 +1623,7 @@ select:focus {
   z-index: 1;
   align-self: start;
   justify-self: start;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--mango-light);
   padding: 0.1rem 0.55rem;
@@ -2135,16 +1659,16 @@ select:focus {
   color: var(--sunset);
 }
 .dv-quote {
-  border-left: 4px solid var(--lagoon);
+  border-left: 1px solid var(--lagoon);
   border-radius: 0 1rem 1rem 0;
   background: color-mix(in srgb, var(--lagoon-light) 35%, white);
   padding: 0.75rem 1rem;
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
   color: var(--ink);
 }
 .dv-faq-item {
-  border-bottom: 2px dashed rgb(29 35 70 / 0.25);
+  border-bottom: 2px dashed rgb(11 31 58 / 0.25);
   padding: 0.6rem 0;
 }
 .dv-faq-q {
@@ -2156,7 +1680,7 @@ select:focus {
   height: 1.7rem;
   width: 1.7rem;
   place-items: center;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--mango-light);
   font-weight: 900;
@@ -2170,11 +1694,11 @@ select:focus {
 /* The booking card: a ticket pinned beside the painting. */
 .dv-book {
   position: relative;
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 1.6rem 0.8rem 1.6rem 0.8rem;
   background: var(--card);
   padding: 1.4rem;
-  box-shadow: 8px 8px 0 rgba(29, 35, 70, 0.9);
+  box-shadow: 8px 8px 0 rgba(11, 31, 58, 0.9);
   overflow: hidden;
 }
 .dv-book::before {
@@ -2192,13 +1716,13 @@ select:focus {
   color: var(--ink-soft);
 }
 .dv-book-amount {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 2.5rem;
   line-height: 1;
   color: var(--sky-dark);
 }
 .dv-book-tag {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--lagoon-light);
   padding: 0.1rem 0.65rem;
@@ -2207,13 +1731,13 @@ select:focus {
   color: var(--ink);
 }
 .dv-book-stepper {
-  border: 2.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper);
   padding: 0.25rem;
 }
 .dv-book-step {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--mango-light);
   color: var(--ink);
@@ -2222,12 +1746,12 @@ select:focus {
   opacity: 0.35;
 }
 .dv-book-count {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.6rem;
   color: var(--ink);
 }
 .dv-book-date {
-  border: 2.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 0.9rem;
   background: white;
   padding: 0.6rem 0.8rem;
@@ -2235,19 +1759,19 @@ select:focus {
   color: var(--ink);
 }
 .dv-book-total {
-  border-top: 2.5px dashed rgb(29 35 70 / 0.35);
-  border-bottom: 2.5px dashed rgb(29 35 70 / 0.35);
+  border-top: 2.5px dashed rgb(11 31 58 / 0.35);
+  border-bottom: 2.5px dashed rgb(11 31 58 / 0.35);
   padding: 0.7rem 0;
   font-weight: 800;
   color: var(--ink);
 }
 .dv-book-total strong {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.7rem;
   color: var(--hibiscus-dark);
 }
 .dv-book-whatsapp {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--jungle);
   padding: 0.75rem 1rem;
@@ -2263,17 +1787,17 @@ select:focus {
 
 /* More tours: three small framed postcards. */
 .dv-more-card {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 1rem 0.5rem 1rem 0.5rem;
   background: var(--paper);
   box-shadow: var(--shade-sm);
   transition: transform 0.2s ease;
 }
 .dv-more-card:hover {
-  transform: translateY(-3px) rotate(-1deg);
+  transform: translateY(-3px) rotate(0deg);
 }
 .dv-more-body {
-  border-top: 3px solid var(--ink);
+  border-top: 1px solid var(--line);
   padding: 0.7rem 0.85rem;
 }
 .dv-more-title {
@@ -2283,7 +1807,7 @@ select:focus {
 }
 .dv-more-price {
   margin-top: 0.2rem;
-  font-family: 'Caveat', cursive;
+  font-family: 'Manrope', system-ui, sans-serif;
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--hibiscus-dark);
@@ -2291,7 +1815,7 @@ select:focus {
 
 /* Phones: the bar at the foot of the page. */
 .dv-bar {
-  border-top: 3px solid var(--ink);
+  border-top: 1px solid var(--line);
   background: var(--card);
 }
 .dv-bar-label {
@@ -2302,13 +1826,13 @@ select:focus {
   color: var(--ink-soft);
 }
 .dv-bar-price {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.45rem;
   color: var(--sky-dark);
 }
 .dv-bar-book,
 .dv-bar-plan {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.55rem 1.1rem;
   font-weight: 800;
@@ -2332,10 +1856,625 @@ select:focus {
 }
 /* "Add to cart" in the ticket: the site's own button, in this site's ink. */
 .dv-book-cart [data-add-to-cart] {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--line);
   background: var(--mango-light);
   padding: 0.7rem 1rem;
   font-size: 0.95rem;
   color: var(--ink);
   box-shadow: var(--shade-sm);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE GROWN-UP LAYER
+   ──────────────────────────────────────────────────────────────────────────
+   Last in the file, so it wins over the rules above and over the shared
+   markup's own utilities at equal specificity. It is where the old gallery's
+   signatures — thick contours, hand-hung tilts, handwriting, painted bands —
+   are taken out once for every page, rather than page by page.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+body {
+  font-weight: 450;
+  background: var(--paper);
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  display: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display,
+.font-display.font-extrabold,
+.font-display.font-bold,
+.font-display.font-black,
+h1.font-extrabold,
+h2.font-extrabold,
+h3.font-extrabold,
+h1.font-bold,
+h2.font-bold,
+h3.font-bold {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+
+h4,
+h5,
+h6 {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+a {
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+/* The shared markup draws 3–4px outlines everywhere; on this site they are
+   hairlines. Attribute selectors match Tailwind's arbitrary-value classes. */
+[class*='border-[3px]'],
+[class*='border-[4px]'],
+[class*='border-[2.5px]'] {
+  border-width: 1px;
+}
+[class*='border-b-[3px]'] {
+  border-bottom-width: 1px;
+}
+[class*='border-t-[3px]'] {
+  border-top-width: 1px;
+}
+
+/* No hand-hung tilts. Larger rotations (chevrons, flips) are left alone. */
+.rotate-1,
+.-rotate-1,
+.rotate-2,
+.-rotate-2,
+.rotate-3,
+.-rotate-3,
+.rotate-6,
+.-rotate-6,
+.rotate-12,
+.-rotate-12,
+[class*='rotate-[-1'],
+[class*='rotate-[1'],
+[class*='rotate-[0.'],
+[class*='rotate-[-0.'] {
+  --tw-rotate: 0deg;
+}
+
+/* What used to be handwriting is a small-caps eyebrow now. */
+.hand-note,
+.font-accent,
+.font-script {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--mango-dark);
+}
+
+.scribble-title-bg::after {
+  display: none;
+}
+
+.marker-highlight {
+  background-image: none;
+  color: var(--sky);
+}
+
+.section-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shade-sm);
+  transform: none;
+  background: var(--card);
+}
+
+/* ── Bands: quiet grounds, two dark ones ─────────────────────────────────── */
+
+.shore-section,
+.bay-section {
+  background: var(--paper);
+}
+
+.lagoon-section,
+.dawn-section {
+  background: var(--card);
+}
+
+.cove-section {
+  background: var(--paper-warm);
+}
+
+.sunset-section,
+.reef-section {
+  background:
+    radial-gradient(80% 60% at 85% 0%, rgb(31 78 158 / 0.45), transparent 60%),
+    radial-gradient(60% 50% at 0% 100%, rgb(217 169 43 / 0.14), transparent 60%),
+    linear-gradient(180deg, #0b1f3a 0%, #071426 100%);
+  color: #fff;
+}
+
+.wavy-band::before,
+.wavy-band-top::before,
+.wavy-band::after,
+.wavy-band-bottom::after,
+.parallax-wash {
+  display: none;
+}
+
+/* ── Surfaces ────────────────────────────────────────────────────────────── */
+
+.glass-card,
+.artsy-glass-card,
+.sticker-card,
+.story-copy-card,
+.home-feature-card,
+.hero-glass {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shade);
+  transform: none;
+}
+
+.artsy-glass-card:hover,
+.home-feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shade-lg);
+}
+
+.home-feature-card::before {
+  display: none;
+}
+
+.story-media-frame,
+.photo-sticker {
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--shade-lg);
+  transform: none;
+}
+
+.story-media-frame img,
+.story-media-frame video,
+.story-media-frame iframe {
+  border-radius: 18px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+.tropical-button,
+.tropical-button-outline,
+.btn-lagoon,
+.btn-hibiscus {
+  padding: 0.8rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: none;
+  transition: transform 0.18s var(--ease-out), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tropical-button {
+  background: var(--mango);
+  color: var(--ink);
+}
+
+.tropical-button:hover {
+  background: #e4b947;
+  color: var(--ink);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.tropical-button-outline {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.tropical-button-outline:hover {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.tropical-button:active,
+.tropical-button-outline:active,
+.btn-lagoon:active,
+.btn-hibiscus:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.sunset-section .tropical-button-outline,
+.reef-section .tropical-button-outline,
+.on-dark .tropical-button-outline,
+.tropical-button-outline.on-dark {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.45);
+  box-shadow: none;
+}
+
+.sunset-section .tropical-button-outline:hover,
+.reef-section .tropical-button-outline:hover,
+.on-dark .tropical-button-outline:hover,
+.tropical-button-outline.on-dark:hover {
+  background: #fff;
+  color: var(--ink);
+}
+
+.artsy-brick-badge,
+.artsy-brick-badge-inverted {
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* Inner pages start right under the sticky header. */
+.page-top {
+  padding-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .page-top {
+    padding-top: 0;
+  }
+}
+
+.page-title-dark::after {
+  display: none;
+}
+
+/* ── The header ──────────────────────────────────────────────────────────── */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+.site-header-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-link {
+  position: relative;
+  padding: 0.5rem 0.15rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mango);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.nav-link:hover {
+  color: var(--ink);
+}
+
+.nav-link:hover::after,
+.nav-link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+/* ── The language dial: four languages around a language mark ────────── */
+
+.lang-dial {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shade-sm);
+}
+
+.lang-dial-lg {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+.lang-dial-code {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: -0.675rem 0 0 -0.675rem;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang-dial-lg .lang-dial-code {
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: -1.05rem 0 0 -1.05rem;
+  font-size: 0.8rem;
+}
+
+.lang-dial-code:hover {
+  color: var(--ink);
+  background: var(--paper-warm);
+}
+
+.lang-dial-code[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--mango);
+}
+
+.lang-dial-n { left: 50%; top: 16%; }
+.lang-dial-e { left: 84%; top: 50%; }
+.lang-dial-s { left: 50%; top: 84%; }
+.lang-dial-w { left: 16%; top: 50%; }
+
+.lang-dial-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin: -0.725rem 0 0 -0.725rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.lang-dial-lg .lang-dial-center {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: -1.2rem 0 0 -1.2rem;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+
+.hero-shade {
+  background:
+    linear-gradient(90deg, rgb(7 20 38 / 0.86) 0%, rgb(7 20 38 / 0.62) 42%, rgb(7 20 38 / 0.18) 75%, rgb(7 20 38 / 0.05) 100%),
+    linear-gradient(0deg, rgb(7 20 38 / 0.55) 0%, transparent 40%);
+}
+
+@media (max-width: 767px) {
+  .hero-shade {
+    background: linear-gradient(180deg, rgb(7 20 38 / 0.5) 0%, rgb(7 20 38 / 0.72) 55%, rgb(7 20 38 / 0.9) 100%);
+  }
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ── Photo mosaics in the featured tours ─────────────────────────────────── */
+
+.mosaic-img {
+  transition: transform 0.6s var(--ease-out);
+}
+
+.mosaic-tile:hover .mosaic-img {
+  transform: scale(1.04);
+}
+
+.scroll-snap-x {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.scroll-snap-x::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-snap-x > * {
+  scroll-snap-align: start;
+}
+
+/* ── WhatsApp, always within reach ───────────────────────────────────────── */
+
+.whatsapp-fab {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  /* Above the header, the menu and every page's own bars; only a modal
+     dialog (z 9999 and up) may cover it while it is open. */
+  z-index: 9500;
+  pointer-events: auto;
+  box-shadow: 0 10px 26px -8px rgb(22 100 55 / 0.6);
+  transition: bottom 0.3s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+/* A page with its own action bar along the bottom (the tour page's booking
+   bar, the transfer page's price bar on a phone) lifts the button above it,
+   so neither covers the other. */
+@media (max-width: 1023px) {
+  body:has(.dv-bar) .whatsapp-fab {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(.transfer-mobile-bar:not([data-hidden='true'])) .whatsapp-fab {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.animate-fab-glow-wave::after {
+  display: none;
+}
+
+/* Long-form copy reads in the body face. */
+.prose :where(h2, h3) {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+}
+
+/* ── The contact line above the header ───────────────────────────────────── */
+
+.contact-strip {
+  height: 2.125rem;
+  background: var(--ink);
+  color: rgb(255 255 255 / 0.82);
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
+}
+
+.contact-strip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.6rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.contact-strip-pill:hover {
+  background: rgb(37 211 102 / 0.18);
+  border-color: rgb(37 211 102 / 0.5);
+  color: #fff;
+}
+
+@media (max-width: 380px) {
+  .contact-strip { font-size: 0.68rem; }
+  .contact-strip-pill { padding: 0 0.42rem; gap: 0.25rem; }
+}
+
+/* Anchors land below the sticky header, not under it. */
+html {
+  scroll-padding-top: calc(var(--header-h) + 0.75rem);
+}
+
+:root {
+  --header-h: 5.875rem;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 6.875rem;
+  }
+}
+
+/* ── A tour the guest was sent to, found for them ────────────────────────── */
+
+.tour-spotlight {
+  position: relative;
+  border-radius: 20px;
+}
+
+.tour-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 26px;
+  border: 2px solid var(--mango);
+  pointer-events: none;
+  animation: tour-spotlight 1.6s var(--ease-out) 3;
+}
+
+@keyframes tour-spotlight {
+  0% { opacity: 0; transform: scale(1.04); }
+  35% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.85; transform: scale(1); }
+}
+
+/* ── The WhatsApp button ─────────────────────────────────────────────────── */
+
+.whatsapp-fab-label {
+  position: absolute;
+  right: calc(100% + 0.6rem);
+  top: 50%;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 0.2s ease, transform 0.25s var(--ease-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .whatsapp-fab:hover .whatsapp-fab-label,
+  .whatsapp-fab:focus-visible .whatsapp-fab-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+.whatsapp-fab-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid #25d366;
+  opacity: 0;
+  animation: wa-ring 2.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes wa-ring {
+  0% { opacity: 0.6; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-fab-ring, .tour-spotlight::before { animation: none; }
+}
+
+/* While the menu drawer is open it shows both WhatsApp numbers itself. */
+.menu-open .whatsapp-fab {
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
 }

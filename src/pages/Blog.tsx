@@ -3,7 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { localeText } from '../lib/localeText';
 import { FormattedMessage } from 'react-intl';
-import { MdTour, MdEvent, MdExpandMore, MdSearch, MdClose, MdTag, MdUnfoldMore, MdUnfoldLess, MdGroups } from 'react-icons/md';
+import { MdTour, MdEvent, MdExpandMore, MdSearch, MdClose, MdTag, MdUnfoldMore, MdUnfoldLess, MdGroups, MdArrowForward } from 'react-icons/md';
+import { FaWhatsapp } from 'react-icons/fa';
+import { whatsappLink } from '../lib/contactLine';
 import { useBrand } from '../contexts/BrandContext';
 import PageHeader from '../components/layout/PageHeader';
 import { Toucan, PalmFrond } from '../components/ui/Illustrations';
@@ -110,9 +112,13 @@ const Blog = () => {
       .split(',')
       .map((name) => normalizeText(name))
       .filter(Boolean);
-    return legacyNames.length
-      ? tourCatalog.filter((tour) => legacyNames.includes(normalizeText(tour.title)))
-      : [];
+    if (!legacyNames.length) return [];
+    const exact = tourCatalog.filter((tour) => legacyNames.includes(normalizeText(tour.title)));
+    if (exact.length > 0) return exact;
+    // A tour renamed since the article was written: match on the name before
+    // the colon ("Saona Island: Paradise Found" → "saona island").
+    const heads = legacyNames.map((name) => name.split(/[:|–—-]/)[0].trim()).filter((head) => head.length > 3);
+    return tourCatalog.filter((tour) => heads.some((head) => normalizeText(tour.title).includes(head))).slice(0, 2);
   };
 
   const relatedToursHeading = localeText(locale, {
@@ -122,11 +128,15 @@ const Blog = () => {
     de: 'Erlebe diesen Ausflug',
   });
   const tourPageLinkLabel = localeText(locale, {
-    en: 'See tour details & book',
-    es: 'Ver detalles y reservar',
-    fr: 'Voir les détails et réserver',
-    de: 'Details ansehen & buchen',
+    en: 'Details',
+    es: 'Detalles',
+    fr: 'Détails',
+    de: 'Details',
   });
+  const bookThisTour = localeText(locale, { en: 'Book this tour', es: 'Reservar esta excursión', fr: 'Réserver cette excursion', de: 'Diesen Ausflug buchen' });
+  const bookAnyTour = localeText(locale, { en: 'Find your tour', es: 'Encuentra tu excursión', fr: 'Trouvez votre excursion', de: 'Ihren Ausflug finden' });
+  const bookTransfer = localeText(locale, { en: 'Book a transfer', es: 'Reservar traslado', fr: 'Réserver un transfert', de: 'Transfer buchen' });
+  const bookEyebrow = localeText(locale, { en: 'Liked the story?', es: '¿Te gustó la historia?', fr: 'L’histoire vous a plu ?', de: 'Lust bekommen?' });
   const perPersonLabel = localeText(locale, {
     en: 'per person',
     es: 'por persona',
@@ -796,18 +806,20 @@ const Blog = () => {
                               title={article.title}
                             />
                           </div>
-                          {relatedTours.length > 0 && (
-                            <section className="mt-8 border-t-2 border-dashed border-ink/20 pt-6" aria-label={relatedToursHeading}>
-                              <h3 className="mb-4 font-display text-xl font-extrabold text-ink sm:text-2xl">
-                                {relatedToursHeading}
-                              </h3>
-                              <div className="grid gap-4 lg:grid-cols-2">
+                          <section className="mt-10 overflow-hidden rounded-2xl bg-abyss text-white" aria-label={relatedToursHeading}>
+                            <div className="px-5 pb-2 pt-6 sm:px-7">
+                              <p className="eyebrow text-mango-light">{bookEyebrow}</p>
+                              <h3 className="mt-2 font-display text-3xl font-semibold text-white">{relatedToursHeading}</h3>
+                            </div>
+                            {relatedTours.length > 0 ? (
+                              <div className="grid gap-4 p-5 sm:p-7 lg:grid-cols-2">
                                 {relatedTours.map((tour) => {
                                   const photos = [...new Set([tour.image, ...tour.details.images].filter(Boolean))].slice(0, 3);
                                   const price = tour.pricingOptions[0]?.price || tour.price;
+                                  const chat = whatsappLink(brandSettings.phoneNumber, locale, brandSettings.brandName, tour.title);
                                   return (
-                                    <article key={tour.id} className="overflow-hidden rounded-2xl border border-ink/15 bg-white shadow-sm">
-                                      <div className="grid grid-cols-3 gap-1">
+                                    <article key={tour.id} className="overflow-hidden rounded-xl bg-white text-ink shadow-ink-lg">
+                                      <Link to={`/tours#tour-${tour.id}`} className="grid grid-cols-3 grid-rows-2 gap-1">
                                         {photos.map((photo, index) => (
                                           <img
                                             key={photo}
@@ -815,35 +827,52 @@ const Blog = () => {
                                             alt={`${tour.title} · ${index + 1}`}
                                             loading="lazy"
                                             decoding="async"
-                                            className={`h-28 w-full object-cover sm:h-36 ${index === 0 ? 'col-span-2 row-span-2 h-full min-h-56 sm:min-h-72' : ''}`}
+                                            className={`h-full w-full object-cover ${index === 0 ? 'col-span-2 row-span-2 aspect-[4/3]' : 'aspect-[4/3]'} ${photos.length === 1 ? 'col-span-3' : ''}`}
                                           />
                                         ))}
-                                      </div>
+                                      </Link>
                                       <div className="p-4 sm:p-5">
                                         <div className="flex flex-wrap items-start justify-between gap-3">
-                                          <h4 className="font-display text-lg font-extrabold text-ink">{tour.title}</h4>
+                                          <h4 className="font-display text-2xl font-semibold leading-tight text-ink">{tour.title}</h4>
                                           {price && (
-                                            <p className="shrink-0 rounded-full bg-mango-light px-3 py-1 text-sm font-extrabold text-ink">
+                                            <p className="shrink-0 rounded-full bg-mango-light px-3 py-1 text-sm font-bold text-ink">
                                               {price} <span className="font-semibold">{perPersonLabel}</span>
                                             </p>
                                           )}
                                         </div>
-                                        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-soft">
                                           {tour.details.description || tour.description}
                                         </p>
-                                        <Link
-                                          to={`/details/tours/${getServiceSlug(tour)}`}
-                                          className="mt-4 inline-flex rounded-full border-2 border-ink bg-ink px-4 py-2 text-sm font-extrabold text-paper transition hover:bg-lagoon-dark"
-                                        >
-                                          {tourPageLinkLabel}
-                                        </Link>
+                                        <div className="mt-4 flex flex-wrap gap-2">
+                                          <Link to={`/tours#tour-${tour.id}`} className="tropical-button !py-2.5 text-sm">
+                                            {bookThisTour} <MdArrowForward className="h-4 w-4" aria-hidden="true" />
+                                          </Link>
+                                          <Link
+                                            to={`/details/tours/${getServiceSlug(tour)}`}
+                                            className="inline-flex items-center rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink no-underline hover:border-ink"
+                                          >
+                                            {tourPageLinkLabel}
+                                          </Link>
+                                          {chat && (
+                                            <a href={chat} target="_blank" rel="noreferrer" aria-label={`WhatsApp · ${tour.title}`} className="grid h-10 w-10 place-items-center rounded-full bg-[#25D366] text-white">
+                                              <FaWhatsapp className="h-5 w-5" aria-hidden="true" />
+                                            </a>
+                                          )}
+                                        </div>
                                       </div>
                                     </article>
                                   );
                                 })}
                               </div>
-                            </section>
-                          )}
+                            ) : (
+                              <div className="flex flex-col gap-3 p-5 sm:flex-row sm:p-7">
+                                <Link to="/tours" className="tropical-button justify-center">
+                                  {bookAnyTour} <MdArrowForward className="h-4 w-4" aria-hidden="true" />
+                                </Link>
+                                <Link to="/transport" className="tropical-button-outline on-dark justify-center">{bookTransfer}</Link>
+                              </div>
+                            )}
+                          </section>
                           <div className="mt-6 flex justify-end">
                             <button
                               type="button"

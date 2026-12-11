@@ -61,10 +61,38 @@ const ScrollToHash = () => {
     // hash, so the tours page still comes back where it was.
     const hash = location.hash.replace('#', '');
     if (hash && hash !== 'top') {
-      const target = document.getElementById(hash);
+      const target = document.getElementById(decodeURIComponent(hash));
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return undefined;
+      }
+      // Not there yet: the page is still loading what it lists (a tour on the
+      // tours page, sent from an article or the home page). Start at the top
+      // and glide to it the moment it appears, so the guest watches the page
+      // bring them to it — unless they start scrolling themselves first.
+      if (/^tour-\d+/.test(hash)) {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        const started = Date.now();
+        let frame = 0;
+        const intents = ['wheel', 'touchstart', 'keydown'] as const;
+        const stop = () => {
+          window.cancelAnimationFrame(frame);
+          intents.forEach((type) => window.removeEventListener(type, stop));
+        };
+        const look = () => {
+          const found = document.getElementById(decodeURIComponent(hash));
+          if (found) {
+            stop();
+            // One frame for the cards above it to take their size.
+            window.setTimeout(() => found.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+            return;
+          }
+          if (Date.now() - started > 8000) return stop();
+          frame = window.requestAnimationFrame(look);
+        };
+        intents.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+        frame = window.requestAnimationFrame(look);
+        return stop;
       }
     }
 

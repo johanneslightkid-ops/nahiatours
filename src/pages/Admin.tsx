@@ -167,6 +167,13 @@ const Admin: React.FC = () => {
                 />
                 <input
                   type="text"
+                  value={brandSettings.secondaryPhoneNumber ?? ''}
+                  onChange={(event) => setBrandSettings({ ...brandSettings, secondaryPhoneNumber: event.target.value })}
+                  placeholder="Segundo número de teléfono (opcional)"
+                  className="rounded-2xl border border-ink/15 px-4 py-3"
+                />
+                <input
+                  type="text"
                   value={brandSettings.contactName}
                   onChange={(event) => setBrandSettings({ ...brandSettings, contactName: event.target.value })}
                   placeholder="Nombre de la persona de contacto (WhatsApp)"

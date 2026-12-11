@@ -301,5 +301,92 @@
       { "role": "detail_3", "localPath": "imgs/tours/tour_jetski_detail_3.jpg" },
       { "role": "detail_4", "localPath": "imgs/tours/tour_jetski_detail_4.jpg" }
     ]
+  },
+  {
+    "title": "Cabalgata en Playa Macao: herraduras en la orilla",
+    "description": "Macao es una de las últimas playas salvajes de esta costa: sin hoteles, solo palmas, arena y olas del Atlántico. Llegas como se llegaba antes, a caballo, cruzando el campo hasta bajar a la arena, con un guía de la zona que conoce a cada caballo por su nombre (y sabe cuál se para a comer yerba).\n\n**Lo mejor:**\n• Paseo entre fincas y cocoteros hasta Playa Macao\n• Al paso y, para quien quiera, un trote suave por la orilla\n• Tiempo para fotos con los caballos junto al mar\n• Grupos pequeños y caballos según cada jinete: ideal si es tu primera vez\n\n**Duración:** unas 3½ horas con el traslado (cerca de 1½ horas a caballo)\n\n**Incluye:**\n• Transporte ida y vuelta desde el hotel\n• Caballo, casco y guía\n• Agua\n\n**Bueno saber:** Usa pantalón largo y zapatos cerrados. A partir de 6 años; peso máximo aprox. 110 kg. Los caballos son mansos; el sol, no tanto: trae protector solar.",
+    "pricing": [
+      { "tier": "Personas", "price": "$49" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_horseback_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_horseback_detail_2.jpg" }
+    ]
+  },
+  {
+    "title": "Aventura en cuatrimoto: Playa Macao y cueva",
+    "description": "Para los que prefieren manubrio en vez de volante. Manejas tu propia cuatrimoto (o la compartes) por caminos de tierra roja, entre cañaverales y cacao, hasta Playa Macao y una cueva de agua dulce donde el polvo se va tan rápido como llegó.\n\n**Lo mejor:**\n• Tu propia cuatrimoto por caminos off-road, con guía todo el recorrido\n• Baño en una cueva natural (cenote)\n• Parada en Playa Macao\n• Visita a un rancho con degustación de café, cacao y Mamajuana\n\n**Duración:** unas 4 horas con el traslado\n\n**Incluye:**\n• Transporte ida y vuelta desde el hotel\n• Cuatrimoto, casco y gafas\n• Guía, agua y degustaciones\n\n**Bueno saber:** Para manejar hay que tener licencia y 18 años o más; los niños van de pasajeros. Te vas a embarrar: de eso se trata. Precio por persona compartiendo cuatrimoto; pregúntanos por una individual.",
+    "pricing": [
+      { "tier": "Personas", "price": "$45" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_buggies_detail_7.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_buggies_detail_8.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_buggies_detail_9.jpg" },
+      { "role": "detail_4", "localPath": "imgs/tours/tour_buggies_detail_10.jpg" }
+    ]
+  },
+  {
+    "title": "Tour de ciudad en Higüey: Basílica, mercado, cigarros y café",
+    "description": "A cuarenta minutos de la playa está la verdadera capital de la provincia y la iglesia más visitada del Caribe. Tu guía te enseña Higüey como lo vive su gente: la imponente Basílica de Nuestra Señora de la Altagracia, el bullicio y el color del mercado, y el trabajo lento y aromático de enrolar cigarros y tostar café.\n\n**Lo mejor:**\n• La Basílica de Nuestra Señora de la Altagracia, joya de la arquitectura del siglo XX\n• Un paseo por el mercado de Higüey\n• Taller de cigarros: cómo se enrolan a mano, y si quieres, pruebas uno\n• Degustación de café dominicano, cacao y frutas\n\n**Duración:** unas 5 horas con el traslado\n\n**Incluye:**\n• Transporte ida y vuelta en vehículo con aire acondicionado\n• Guía bilingüe\n• Degustación de café, cacao y frutas\n\n**Bueno saber:** La basílica es una iglesia activa: hombros y rodillas cubiertos, por favor. Lleva algo de efectivo para el mercado; regatear es parte del paseo.",
+    "pricing": [
+      { "tier": "Personas", "price": "$59" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_higuey_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_higuey_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_higuey_detail_3.jpg" }
+    ]
+  },
+  {
+    "title": "Altos de Chavón: el pueblo de piedra sobre el río",
+    "description": "Parece que tiene quinientos años, pero se construyó en los años setenta, piedra a piedra, como un pueblo de artistas mediterráneo sobre un acantilado del río Chavón. Recorre sus calles empedradas, la iglesia de San Estanislao, los talleres y galerías y el anfiteatro de estilo griego donde una vez cantó Sinatra, y después disfruta de la vista que tanto gusta a los cineastas.\n\n**Lo mejor:**\n• Calles empedradas, galerías y talleres de artesanos\n• La iglesia de San Estanislao y el anfiteatro de 5.000 asientos\n• El mirador sobre el cañón del río Chavón\n• Parada en La Romana en el camino\n\n**Duración:** unas 5 horas con el traslado\n\n**Incluye:**\n• Transporte ida y vuelta en vehículo con aire acondicionado\n• Entrada a Altos de Chavón\n• Guía bilingüe\n\n**Bueno saber:** Zapatos cómodos para el empedrado. El almuerzo no está incluido, pero en el pueblo hay buenos restaurantes; tu guía te dice cuál tiene la mejor vista.",
+    "pricing": [
+      { "tier": "Personas", "price": "$65" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_altos_chavon_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_altos_chavon_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_altos_chavon_detail_3.jpg" },
+      { "role": "detail_4", "localPath": "imgs/tours/tour_altos_chavon_detail_4.jpg" },
+      { "role": "detail_5", "localPath": "imgs/tours/tour_altos_chavon_detail_5.jpg" }
+    ]
+  },
+  {
+    "title": "Samaná y Cayo Levantado: ballenas y una isla de arena blanca",
+    "description": "Un día completo hacia la bahía de Samaná. De enero a marzo, miles de ballenas jorobadas llegan aquí para aparearse y tener sus crías, y salir en barco a verlas es uno de los grandes espectáculos naturales del Caribe. El resto del año, y después de las ballenas de todos modos, el día termina en Cayo Levantado, una islita de arena blanca y agua clarísima.\n\n**Lo mejor:**\n• Avistamiento de ballenas jorobadas en la bahía de Samaná (de mediados de enero a finales de marzo)\n• Tiempo libre en Cayo Levantado\n• Un recorrido panorámico por el norte de la isla\n• Almuerzo con vista a la bahía\n\n**Duración:** día completo, unas 12 horas con el traslado\n\n**Incluye:**\n• Transporte ida y vuelta en vehículo con aire acondicionado\n• Paseo en barco por la bahía de Samaná y a Cayo Levantado\n• Almuerzo y refrescos\n• Guía bilingüe\n\n**Bueno saber:** Se sale temprano: es un viaje largo, y vale la pena. Las ballenas son salvajes y no se garantizan, pero en temporada es muy probable verlas. Fuera de temporada el barco va directo a la isla.",
+    "pricing": [
+      { "tier": "Personas", "price": "$119" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_samana_levantado_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_saman_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_samana_levantado_detail_2.jpg" },
+      { "role": "detail_4", "localPath": "imgs/tours/tour_saman_detail_3.jpg" },
+      { "role": "detail_5", "localPath": "imgs/tours/tour_saman_detail_6.jpg" }
+    ]
+  },
+  {
+    "title": "Parque Nacional Los Haitises: manglares, cuevas y cayos",
+    "description": "Un paisaje que parece inventado: cientos de mogotes de piedra caliza cubiertos de selva que salen del agua, canales de manglar, fragatas y pelícanos en el cielo, y cuevas donde los taínos dejaron sus dibujos hace siglos. Lo recorres en barco desde la bahía de Samaná, con un guía que conoce las historias del parque.\n\n**Lo mejor:**\n• Paseo en barco entre manglares y cayos de piedra caliza\n• Pictografías taínas en las cuevas de San Gabriel y La Línea\n• Colonias de fragatas, pelícanos y garzas\n• Almuerzo y el recorrido panorámico hacia el norte\n\n**Duración:** día completo, unas 11 horas con el traslado\n\n**Incluye:**\n• Transporte ida y vuelta en vehículo con aire acondicionado\n• Paseo en barco y entrada al parque nacional\n• Almuerzo y refrescos\n• Guía bilingüe\n\n**Bueno saber:** Usa zapatos con buen agarre: los senderos de las cuevas son irregulares. Trae repelente y un impermeable ligero; esto es un bosque húmedo y se toma el nombre en serio.",
+    "pricing": [
+      { "tier": "Personas", "price": "$99" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_los_haitises_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_saman_detail_5.jpg" }
+    ]
+  },
+  {
+    "title": "Crucero de snorkel Marinarium: tiburones nodriza, rayas y piscina natural",
+    "description": "Medio día en el agua para quienes quieren ver lo que vive en ella. Un catamarán te lleva por la costa hasta una zona protegida del arrecife donde tiburones nodriza y rayas, tranquilos, nadan a tu alrededor, y luego a una piscina natural en medio del mar, con el agua por la cintura y, si quieres, un trago en la mano.\n\n**Lo mejor:**\n• Snorkel con tiburones nodriza y rayas en una zona protegida\n• Parada en el arrecife de coral con peces de colores\n• La piscina natural: agua turquesa por la cintura lejos de la orilla\n• Crucero en catamarán con música, bebidas y picadera a bordo\n\n**Duración:** unas 4 horas con el traslado\n\n**Incluye:**\n• Transporte ida y vuelta desde el hotel\n• Crucero en catamarán y equipo de snorkel\n• Barra libre (refrescos, cerveza, ron) y picadera\n• Tripulación y guía profesionales\n\n**Bueno saber:** Los tiburones nodriza son tranquilos y viven en el fondo, y los guías están contigo en el agua. Si no sabes nadar, puedes quedarte en la piscina natural con chaleco. Trae protector solar que no dañe el arrecife.",
+    "pricing": [
+      { "tier": "Personas", "price": "$89" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_marinarium_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_marinarium_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_marinarium_detail_3.jpg" }
+    ]
   }
 ]

@@ -10,6 +10,7 @@ import AddToCartButton from './cart/AddToCartButton';
 import { summariseDescription } from '../lib/cart';
 import MarkdownRenderer from './ui/MarkdownRenderer';
 import { playClickFx, playHoverFx } from '../lib/soundEngine';
+import { track } from '../lib/activity';
 
 interface TourCardProps {
   image: string;
@@ -23,6 +24,10 @@ interface TourCardProps {
   showPrice?: boolean;
   showDetailsLink?: boolean;
   index?: number;
+  /** The anchor other pages link to ("/tours#tour-12"). */
+  anchorId?: string;
+  /** Set when the guest was sent here for this tour: it is outlined for a moment. */
+  spotlight?: boolean;
 }
 
 const TourCard: React.FC<TourCardProps> = ({
@@ -37,11 +42,12 @@ const TourCard: React.FC<TourCardProps> = ({
   showPrice = true,
   showDetailsLink = true,
   index = 0,
+  anchorId,
+  spotlight = false,
 }) => {
   const intl = useIntl();
   const { brandSettings } = useBrand();
   const brandName = brandSettings.brandName;
-  const swayClass = `animate-wave-sway-${(index % 10) + 1}`;
   const locale = (['es', 'de', 'fr'].includes(intl.locale) ? intl.locale : 'en') as 'en' | 'es' | 'de' | 'fr';
 
   // Everyone pays the same rate, so a tour has exactly one price and the only
@@ -99,22 +105,19 @@ const TourCard: React.FC<TourCardProps> = ({
     message += `Precio: ${totalAmount > 0 ? totalAmount : price} USD`;
 
     const whatsappUrl = generateWhatsAppMessage(brandSettings.phoneNumber, message);
+    track('reserve', { source: 'tour-card', tour: title, locale: intl.locale });
 
     if (whatsappUrl) {
       window.open(whatsappUrl, '_blank');
     }
   };
 
-  const radiusClass = index % 3 === 0
-    ? 'rounded-[30px_18px_28px_22px]'
-    : index % 3 === 1
-    ? 'rounded-[20px_30px_20px_28px]'
-    : 'rounded-[26px_22px_30px_18px]';
-
   return (
     <article
+      id={anchorId}
       onMouseEnter={() => playHoverFx()}
-      className={`group mb-8 inline-block flex h-auto w-full break-inside-avoid flex-col justify-between overflow-hidden ${radiusClass} artsy-glass-card ${swayClass}`}
+      className={`group flex h-auto w-full scroll-mt-[calc(var(--header-h)+1rem)] flex-col justify-between overflow-hidden rounded-[18px] artsy-glass-card ${spotlight ? 'tour-spotlight' : ''}`}
+      data-index={index}
     >
       {/* Media Frame */}
       <div className="relative aspect-[16/10] overflow-hidden">
@@ -122,16 +125,14 @@ const TourCard: React.FC<TourCardProps> = ({
           <img
             src={image}
             alt={title}
-            className="photo-pop h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" loading="lazy" decoding="async"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" loading="lazy" decoding="async"
           />
         </Link>
-        <div className="artsy-brick-badge absolute left-4 top-4">
-          <span>★ Excursion</span>
-        </div>
-        {/* The water line where the photo meets the card. */}
-        <svg className="pointer-events-none absolute inset-x-0 -bottom-px h-6 w-full" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 14 C60 2 120 22 200 12 C280 2 340 20 400 10 L400 24 L0 24 Z" fill="#FFFDF8" />
-        </svg>
+        {showPrice && rate.price && (
+          <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-ink shadow-ink-sm">
+            {rate.price}
+          </span>
+        )}
       </div>
 
       {/* Content */}
@@ -139,10 +140,7 @@ const TourCard: React.FC<TourCardProps> = ({
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-lagoon-dark">
-                {brandName} Collection
-              </span>
-              <h3 className="mt-1 font-display text-2xl font-extrabold text-ink">
+              <h3 className="font-display text-2xl font-semibold leading-tight text-ink">
                 {title}
               </h3>
             </div>

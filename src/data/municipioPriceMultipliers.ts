@@ -50,7 +50,12 @@ export const DEFAULT_MUNICIPIO_MULTIPLIERS: Record<string, number> = {
   "Guaymate": 1.1,
   "Guayubín": 1.1,
   "Hato Mayor": 1.1,
-  "Higüey": 1.6,
+  // Punta Cana and Bávaro are administratively Higüey: the home rate, flat.
+  "Higüey": 1.0,
+  "Punta Cana": 1.0,
+  "Verón-Punta Cana": 1.0,
+  "Verón - Punta Cana": 1.0,
+  "Bávaro": 1.0,
   "Hondo Valle": 1.3,
   "Hostos": 0.9,
   "Imbert": 1.1,

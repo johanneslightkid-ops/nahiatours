@@ -11,13 +11,9 @@ export const SITE_DEFAULTS: { showBrandName: boolean; heroMedia?: HeroMediaItem[
   /** The company name beside the logo in the navigation bar. */
   showBrandName: true,
   /**
-   * The three framed pictures beside the home-page welcome (read via
-   * services/brandService). The party boat painted, in motion, then the real
-   * boat on the water. The second one's alt is also its polaroid caption.
+   * The picture behind the home-page welcome (read via services/brandService
+   * and components/Hero): Saona's shore, from Wikimedia Commons — credited in
+   * public/imgs/tours/CREDITS.md.
    */
-  heroMedia: [
-    { url: '/videos/partyboat.webm', type: 'video', alt: 'A party boat off El Cortecito, painted' },
-    { url: '/imgs/tours/tour_party_boat_detail_9.jpg', type: 'image', alt: 'The party boat, Bávaro' },
-    { url: '/imgs/tours/tour_speed_boat_detail_5.jpg', type: 'image', alt: 'Caribbean speedboat' },
-  ],
+  heroMedia: [{ url: '/imgs/hero/hero-saona-1600.webp', type: 'image', alt: 'Saona Island' }],
 };

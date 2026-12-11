@@ -27,7 +27,10 @@ export function calculateDistancePrice(
 
   const maxDiscount = modifiers.distanceDiscountMaxPercent;
   const saturationKm = modifiers.distanceDiscountSaturationKm;
-  const appliedDiscountPercent = maxDiscount * (1 - Math.exp(-Math.max(distanceKm, 0) / saturationKm));
+  // No discount configured (or no distance to saturate over) means none — and
+  // no 0/0 when both are zero.
+  const appliedDiscountPercent =
+    maxDiscount > 0 && saturationKm > 0 ? maxDiscount * (1 - Math.exp(-Math.max(distanceKm, 0) / saturationKm)) : 0;
   const discountAmount = Math.round(baseDistancePrice * (appliedDiscountPercent / 100) * 100) / 100;
   let discountedDistancePrice = baseDistancePrice - discountAmount;
 
@@ -43,6 +46,13 @@ export function calculateDistancePrice(
   const passengerMultiplier = vehicleData.passengerMultiplier ?? 2;
   const passengerMultiplierApplied = data.passengers >= threshold ? passengerMultiplier : 1;
   if (data.passengers >= threshold) price *= passengerMultiplier;
+
+  // Every passenger after the first adds a flat fee to the ride. Applied
+  // before night and round trip, so a round trip charges it on both legs.
+  const extraPassengerFee = Number.isFinite(modifiers.extraPassengerFee) ? Math.max(0, Number(modifiers.extraPassengerFee)) : 0;
+  const extraPassengers = Math.max(0, Math.floor(Number(data.passengers) || 1) - 1);
+  const extraPassengersApplied = extraPassengers * extraPassengerFee;
+  price += extraPassengersApplied;
 
   let nightFeeApplied = 1;
   if (data.nightTransfer) {
@@ -93,6 +103,9 @@ export function calculateDistancePrice(
       markupApplied: modifiers.priceMarkup,
       minimumPriceApplied,
       municipioMultiplierApplied,
+      extraPassengers,
+      extraPassengerFee,
+      extraPassengersApplied,
     },
   };
 }

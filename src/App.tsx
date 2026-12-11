@@ -5,7 +5,7 @@ import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToHash from './components/ScrollToHash';
-import IllustratedBackdrop from './components/ui/IllustratedBackdrop';
+import FABWhatsApp from './components/FABWhatsApp';
 import { PlannerProvider } from './contexts/PlannerContext';
 // Asks how it went when a guest comes back from WhatsApp; the prompt itself
 // is only fetched when there is something to ask.
@@ -70,9 +70,6 @@ const App = () => {
     <PlannerProvider>
       <Router>
         <div className="flex min-h-screen flex-col">
-          {/* The painted scene behind every page. */}
-          <IllustratedBackdrop />
-
           <ScrollToHash />
           <PaymentReturnGate />
           <PaymentConfirmGate />
@@ -96,6 +93,8 @@ const App = () => {
             </Suspense>
           </main>
           <Footer />
+          {/* WhatsApp, on every page, above everything but a dialog. */}
+          <FABWhatsApp />
         </div>
       </Router>
     </PlannerProvider>

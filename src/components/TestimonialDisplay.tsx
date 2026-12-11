@@ -55,8 +55,22 @@ const TestimonialDisplay: React.FC<TestimonialDisplayProps> = ({ locale }) => {
 
   // A link to /#review (from a follow-up message, a QR code at the pickup
   // point) opens the wizard straight away.
+  // The same link followed from this very page (the rating tile under the
+  // hero) changes only the hash, so listen for that too, and for a direct
+  // `open-review` event from anything that wants the wizard.
   useEffect(() => {
-    if (typeof window !== 'undefined' && /^#(review|leave-review|reseña)$/i.test(window.location.hash)) setOpen(true);
+    if (typeof window === 'undefined') return undefined;
+    const check = () => {
+      if (/^#(review|leave-review|reseña)$/i.test(decodeURIComponent(window.location.hash))) setOpen(true);
+    };
+    const openNow = () => setOpen(true);
+    check();
+    window.addEventListener('hashchange', check);
+    window.addEventListener('open-review', openNow);
+    return () => {
+      window.removeEventListener('hashchange', check);
+      window.removeEventListener('open-review', openNow);
+    };
   }, []);
 
   return (

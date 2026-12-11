@@ -155,6 +155,17 @@ const TransferConfigAdminPanel: React.FC = () => {
           />
         </label>
         <label className="space-y-2">
+          <span className="text-sm font-semibold text-ink-soft">Cargo por pasajero adicional (desde el 2º)</span>
+          <input
+            type="number"
+            min={0}
+            step={0.5}
+            value={formatNumber(draftModifiers.extraPassengerFee ?? 0)}
+            onChange={(event) => updateField('extraPassengerFee', event.target.value)}
+            className="w-full rounded-2xl border border-ink/15 px-4 py-3"
+          />
+        </label>
+        <label className="space-y-2">
           <span className="text-sm font-semibold text-ink-soft">Cargo por silla de niño</span>
           <input
             type="number"

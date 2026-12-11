@@ -8,8 +8,6 @@ import { PlannerIntro } from '../components/planner/PlannerIntro';
 import { QuestionStep } from '../components/planner/QuestionStep';
 import { PlanResult } from '../components/planner/PlanResult';
 import { ProfileChips } from '../components/planner/ProfileChips';
-import FABWhatsApp from '../components/FABWhatsApp';
-import { useBrand } from '../contexts/BrandContext';
 import type { StepId } from '../planner/questions';
 
 const STEP_EMOJI: Record<StepId, string> = {
@@ -32,7 +30,6 @@ const PlanMyDay: React.FC = () => {
   const { stage, steps, stepIndex, loading, refining, hasProgress } = usePlanner();
   const copy = usePlannerCopy();
   const { locale } = useI18n();
-  const { brandSettings } = useBrand();
 
   useEffect(() => {
     const previous = document.title;
@@ -58,7 +55,6 @@ const PlanMyDay: React.FC = () => {
 
   return (
     <div className="planner page-top relative min-h-screen px-4 pb-12 sm:pb-16 md:px-8">
-      <FABWhatsApp phoneNumber={brandSettings.phoneNumber} />
 
       {/* Painted washes behind the panels. They deliberately bleed past the
           page edges, so they live in a clipping wrapper — otherwise they widen

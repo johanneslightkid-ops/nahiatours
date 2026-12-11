@@ -301,5 +301,92 @@
       { "role": "detail_3", "localPath": "imgs/tours/tour_jetski_detail_3.jpg" },
       { "role": "detail_4", "localPath": "imgs/tours/tour_jetski_detail_4.jpg" }
     ]
+  },
+  {
+    "title": "Horseback Riding on Macao Beach: Hooves in the Surf",
+    "description": "Macao is one of the last wild beaches on this coast — no hotels, just palms, sand and Atlantic waves. You ride there the old way: on a calm, well-cared-for horse, through the countryside and down onto the sand, with a local guide who knows every horse by name (and which one likes to stop for grass).\n\n**Highlights:**\n• A ride through farmland and palm groves to Macao Beach\n• Walking and, for those who want it, a gentle trot along the shoreline\n• Time for photos with the horses at the water's edge\n• Small groups, horses matched to each rider — first-timers welcome\n\n**Duration:** about 3½ hours, including hotel transfers (around 1½ hours in the saddle)\n\n**Included:**\n• Round-trip hotel transportation\n• Horse, helmet and riding guide\n• Bottled water\n\n**Good to know:** Wear long trousers and closed shoes. Riders from 6 years; maximum weight around 110 kg (240 lb). The horses are kind, the sun is not: bring sunscreen.",
+    "pricing": [
+      { "tier": "Persons", "price": "$49" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_horseback_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_horseback_detail_2.jpg" }
+    ]
+  },
+  {
+    "title": "ATV Quad Adventure: Macao Beach & Cave Swim",
+    "description": "For those who prefer handlebars to a steering wheel. You ride your own quad (or share one) along red-earth tracks, through sugar-cane and cacao country, to Macao Beach and a freshwater cave pool where the dust comes off as fast as it went on.\n\n**Highlights:**\n• Your own ATV quad on off-road trails, guided all the way\n• A swim in a natural cave pool (cenote)\n• A stop at Macao Beach\n• A ranch visit with local coffee, cacao and Mamajuana tasting\n\n**Duration:** about 4 hours, including hotel transfers\n\n**Included:**\n• Round-trip hotel transportation\n• ATV quad, helmet and goggles\n• Guide, bottled water and tastings\n\n**Good to know:** Drivers need a driving licence and must be 18+; children can ride as passengers. You will get muddy — that is the point. Price per person sharing a quad; ask us for a single quad.",
+    "pricing": [
+      { "tier": "Persons", "price": "$45" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_buggies_detail_7.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_buggies_detail_8.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_buggies_detail_9.jpg" },
+      { "role": "detail_4", "localPath": "imgs/tours/tour_buggies_detail_10.jpg" }
+    ]
+  },
+  {
+    "title": "Higüey City Tour: Basilica, Market, Cigars & Coffee",
+    "description": "Forty minutes from the beach is the real capital of the province — and the most visited church in the Caribbean. Your guide shows you Higüey the way locals live it: the soaring Basilica of Our Lady of Altagracia, the noise and colour of the market, and the slow, fragrant work of rolling cigars and roasting coffee.\n\n**Highlights:**\n• The Basílica de Nuestra Señora de la Altagracia, a landmark of 20th-century architecture\n• A walk through Higüey's busy local market\n• A cigar workshop: see them rolled by hand, try one if you like\n• Dominican coffee, cacao and fresh fruit tasting\n\n**Duration:** about 5 hours, including hotel transfers\n\n**Included:**\n• Round-trip hotel transportation in an air-conditioned vehicle\n• Bilingual guide\n• Tastings of coffee, cacao and fruit\n\n**Good to know:** The basilica is a working church: shoulders and knees covered, please. Bring a little cash for the market — bargaining is part of the fun.",
+    "pricing": [
+      { "tier": "Persons", "price": "$59" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_higuey_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_higuey_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_higuey_detail_3.jpg" }
+    ]
+  },
+  {
+    "title": "Altos de Chavón: The Stone Village above the River",
+    "description": "It looks five hundred years old; it was built in the 1970s, stone by stone, as a Mediterranean artists' village on a cliff above the Chavón River. Wander its cobbled lanes, the little church of St. Stanislaus, the workshops and galleries, and the Greek-style amphitheatre where Sinatra once sang — then take in the view the film-makers loved.\n\n**Highlights:**\n• Cobbled lanes, galleries and artisan workshops\n• St. Stanislaus church and the 5,000-seat amphitheatre\n• The terrace view over the Chavón River gorge\n• A stop in La Romana on the way\n\n**Duration:** about 5 hours, including hotel transfers\n\n**Included:**\n• Round-trip hotel transportation in an air-conditioned vehicle\n• Entrance to Altos de Chavón\n• Bilingual guide\n\n**Good to know:** Comfortable shoes for the cobblestones. Lunch is not included, but there are good restaurants in the village — your guide will point you to the one with the view.",
+    "pricing": [
+      { "tier": "Persons", "price": "$65" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_altos_chavon_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_altos_chavon_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_altos_chavon_detail_3.jpg" },
+      { "role": "detail_4", "localPath": "imgs/tours/tour_altos_chavon_detail_4.jpg" },
+      { "role": "detail_5", "localPath": "imgs/tours/tour_altos_chavon_detail_5.jpg" }
+    ]
+  },
+  {
+    "title": "Samaná & Cayo Levantado: Whales and a White-Sand Island",
+    "description": "A full day north to Samaná Bay. From January to March, thousands of humpback whales come here to mate and calve, and the boat trip to watch them is one of the great wildlife sights of the Caribbean. The rest of the year, and after the whales either way, the day ends on Cayo Levantado — a small island of white sand and very clear water.\n\n**Highlights:**\n• Humpback whale watching in Samaná Bay (mid-January to late March)\n• Free time on Cayo Levantado island\n• The scenic drive across the north of the island\n• Lunch with a view of the bay\n\n**Duration:** a full day, about 12 hours with transfers\n\n**Included:**\n• Round-trip transportation in an air-conditioned vehicle\n• Boat trip on Samaná Bay and to Cayo Levantado\n• Lunch and soft drinks\n• Bilingual guide\n\n**Good to know:** An early start — it is a long drive, and worth it. Whale sightings are wild and not guaranteed, but in season they are very likely. Outside whale season the boat goes straight to the island.",
+    "pricing": [
+      { "tier": "Persons", "price": "$119" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_samana_levantado_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_saman_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_samana_levantado_detail_2.jpg" },
+      { "role": "detail_4", "localPath": "imgs/tours/tour_saman_detail_3.jpg" },
+      { "role": "detail_5", "localPath": "imgs/tours/tour_saman_detail_6.jpg" }
+    ]
+  },
+  {
+    "title": "Los Haitises National Park: Mangroves, Caves & Islets",
+    "description": "A landscape that looks invented: hundreds of jungle-covered limestone mounds rising out of the water, mangrove channels, frigatebirds and pelicans overhead, and caves where the Taíno left their drawings on the walls centuries ago. You explore it by boat from Samaná Bay, with a guide who knows the park's stories.\n\n**Highlights:**\n• Boat ride through the mangroves and among the limestone islets\n• Taíno cave paintings in the San Gabriel and La Línea caves\n• Bird colonies of frigatebirds, pelicans and herons\n• Lunch and the scenic drive north\n\n**Duration:** a full day, about 11 hours with transfers\n\n**Included:**\n• Round-trip transportation in an air-conditioned vehicle\n• Boat trip and national park entrance\n• Lunch and soft drinks\n• Bilingual guide\n\n**Good to know:** Wear shoes with grip — the cave paths can be uneven. Bring insect repellent and a light rain jacket: this is a rainforest, and it takes its name seriously.",
+    "pricing": [
+      { "tier": "Persons", "price": "$99" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_los_haitises_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_saman_detail_5.jpg" }
+    ]
+  },
+  {
+    "title": "Marinarium Snorkel Cruise: Nurse Sharks, Rays & a Natural Pool",
+    "description": "A half-day on the water for people who want to see what lives in it. A catamaran takes you along the coast to a protected reef area where gentle nurse sharks and stingrays glide around you, then on to a shallow, waist-deep natural pool in the middle of the sea — with a drink in hand, if you like.\n\n**Highlights:**\n• Snorkelling with nurse sharks and stingrays in a protected area\n• A coral-reef stop with colourful fish\n• The natural pool: waist-deep turquoise water far from shore\n• Catamaran cruise with music, drinks and snacks on board\n\n**Duration:** about 4 hours, including hotel transfers\n\n**Included:**\n• Round-trip hotel transportation\n• Catamaran cruise and snorkel equipment\n• Open bar (soft drinks, beer, rum) and snacks\n• Professional crew and guide\n\n**Good to know:** Nurse sharks are calm bottom-dwellers and the guides are with you in the water. Non-swimmers can stay in the natural pool with a life vest. Bring reef-safe sunscreen.",
+    "pricing": [
+      { "tier": "Persons", "price": "$89" }
+    ],
+    "images": [
+      { "role": "detail_1", "localPath": "imgs/tours/tour_marinarium_detail_1.jpg" },
+      { "role": "detail_2", "localPath": "imgs/tours/tour_marinarium_detail_2.jpg" },
+      { "role": "detail_3", "localPath": "imgs/tours/tour_marinarium_detail_3.jpg" }
+    ]
   }
 ]

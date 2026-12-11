@@ -12,91 +12,229 @@
       "maxPassengers": 3,
       "typicalPassengers": [1, 3],
       "description": "Perfect for 1–3 travelers with light luggage",
-      "image": "https://res.cloudinary.com/dkxlhxpe4/image/upload/v1779407712/transport_vehicles/xgi1geujrnyh771z9ehu.jpg"
+      "image": "https://res.cloudinary.com/dkxlhxpe4/image/upload/v1779407712/transport_vehicles/xgi1geujrnyh771z9ehu.jpg",
+      "translations": {
+        "es": {
+          "label": "Sedán económico",
+          "description": "Ideal para 1–3 viajeros con equipaje ligero"
+        },
+        "de": {
+          "label": "Limousine",
+          "description": "Ideal für 1–3 Reisende mit leichtem Gepäck"
+        },
+        "fr": {
+          "label": "Berline économique",
+          "description": "Idéale pour 1 à 3 voyageurs avec peu de bagages"
+        }
+      }
     },
     {
       "key": "suv",
       "label": "SUV / Family",
-      "multiplier": 1.35,
-      "pricePerKmMultiplier": 1.05,
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
       "passengerThreshold": 6,
       "passengerMultiplier": 2,
       "maxPassengers": 5,
       "typicalPassengers": [3, 5],
       "description": "Spacious for families or groups up to 5",
-      "image": ""
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "SUV familiar",
+          "description": "Espaciosa para familias o grupos de hasta 5"
+        },
+        "de": {
+          "label": "SUV / Familie",
+          "description": "Geräumig für Familien oder Gruppen bis 5 Personen"
+        },
+        "fr": {
+          "label": "SUV familial",
+          "description": "Spacieux pour les familles ou groupes jusqu'à 5"
+        }
+      }
     },
     {
       "key": "minivan",
       "label": "Minivan",
-      "multiplier": 1.65,
-      "pricePerKmMultiplier": 1.1,
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
       "passengerThreshold": 9,
       "passengerMultiplier": 2,
       "maxPassengers": 8,
       "typicalPassengers": [5, 7],
       "description": "Comfortable for medium groups up to 7",
-      "image": ""
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "Minivan",
+          "description": "Cómoda para grupos medianos de hasta 7"
+        },
+        "de": {
+          "label": "Minivan",
+          "description": "Bequem für mittlere Gruppen bis 7 Personen"
+        },
+        "fr": {
+          "label": "Monospace",
+          "description": "Confortable pour les groupes jusqu'à 7"
+        }
+      }
+    },
+    {
+      "key": "hiace",
+      "label": "Large Van (Toyota Hiace type)",
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
+      "passengerThreshold": 13,
+      "passengerMultiplier": 2,
+      "maxPassengers": 12,
+      "typicalPassengers": [6, 12],
+      "description": "The classic airport van: up to 12 guests with luggage",
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "Van grande (tipo Toyota Hiace)",
+          "description": "La clásica van del aeropuerto: hasta 12 personas con equipaje"
+        },
+        "de": {
+          "label": "Großraum-Van (Typ Toyota Hiace)",
+          "description": "Der klassische Flughafen-Van: bis 12 Gäste mit Gepäck"
+        },
+        "fr": {
+          "label": "Grand van (type Toyota Hiace)",
+          "description": "Le van classique de l'aéroport : jusqu'à 12 voyageurs avec bagages"
+        }
+      }
     },
     {
       "key": "sprinter",
       "label": "Sprinter / Group Van",
-      "multiplier": 2.2,
-      "pricePerKmMultiplier": 1.2,
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
       "passengerThreshold": 15,
       "passengerMultiplier": 2,
       "maxPassengers": 14,
       "typicalPassengers": [8, 14],
       "description": "Ideal for larger groups up to 14",
-      "image": ""
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "Sprinter / van de grupo",
+          "description": "Ideal para grupos grandes de hasta 14"
+        },
+        "de": {
+          "label": "Sprinter / Gruppen-Van",
+          "description": "Ideal für größere Gruppen bis 14 Personen"
+        },
+        "fr": {
+          "label": "Sprinter / van de groupe",
+          "description": "Idéal pour les groupes jusqu'à 14"
+        }
+      }
     },
     {
       "key": "minibus",
       "label": "Mini Bus",
-      "multiplier": 3.2,
-      "pricePerKmMultiplier": 1.3,
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
       "passengerThreshold": 25,
       "passengerMultiplier": 2,
       "maxPassengers": 24,
       "typicalPassengers": [15, 24],
       "description": "Best for large groups up to 24",
-      "image": ""
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "Minibús",
+          "description": "Para grupos grandes de hasta 24"
+        },
+        "de": {
+          "label": "Kleinbus",
+          "description": "Für große Gruppen bis 24 Personen"
+        },
+        "fr": {
+          "label": "Minibus",
+          "description": "Pour les grands groupes jusqu'à 24"
+        }
+      }
     },
     {
       "key": "coach_bus",
       "label": "Coach Bus",
-      "multiplier": 5.5,
-      "pricePerKmMultiplier": 1.5,
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
       "passengerThreshold": 56,
       "passengerMultiplier": 2,
       "maxPassengers": 55,
       "typicalPassengers": [25, 55],
       "description": "Full-size coach for 25+ passengers",
-      "image": ""
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "Autobús",
+          "description": "Autobús completo para más de 25 pasajeros"
+        },
+        "de": {
+          "label": "Reisebus",
+          "description": "Großer Reisebus für 25+ Personen"
+        },
+        "fr": {
+          "label": "Autocar",
+          "description": "Autocar complet pour plus de 25 passagers"
+        }
+      }
     },
     {
       "key": "vip_sports",
       "label": "VIP / Sports Luxury",
-      "multiplier": 2.8,
-      "pricePerKmMultiplier": 1.6,
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
       "passengerThreshold": 4,
       "passengerMultiplier": 2,
       "maxPassengers": 3,
       "typicalPassengers": [1, 2],
       "description": "Premium luxury experience for special occasions",
-      "image": ""
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "VIP / deportivo de lujo",
+          "description": "Una experiencia de lujo para ocasiones especiales"
+        },
+        "de": {
+          "label": "VIP / Sportwagen",
+          "description": "Luxus für besondere Anlässe"
+        },
+        "fr": {
+          "label": "VIP / sportive de luxe",
+          "description": "Une expérience de luxe pour les grandes occasions"
+        }
+      }
     },
     {
       "key": "luxury_suv",
       "label": "Luxury SUV",
-      "multiplier": 2.1,
-      "pricePerKmMultiplier": 1.25,
+      "multiplier": 1,
+      "pricePerKmMultiplier": 1,
       "passengerThreshold": 6,
       "passengerMultiplier": 2,
       "maxPassengers": 5,
       "typicalPassengers": [2, 5],
       "description": "Premium SUV with extra comfort and space",
-      "image": ""
+      "image": "",
+      "translations": {
+        "es": {
+          "label": "SUV de lujo",
+          "description": "SUV premium con más comodidad y espacio"
+        },
+        "de": {
+          "label": "Luxus-SUV",
+          "description": "Premium-SUV mit extra Komfort und Platz"
+        },
+        "fr": {
+          "label": "SUV de luxe",
+          "description": "SUV haut de gamme, plus de confort et d'espace"
+        }
+      }
     }
   ],
   "zones": [
@@ -262,7 +400,7 @@
     }
   ],
   "modifiers": {
-    "pricePerKm": 1.35,
+    "pricePerKm": 1.4,
     "minimumPrice": 25,
     "roundTripDiscount": 0.9,
     "nightFeeMultiplier": 1.15,
@@ -270,8 +408,9 @@
     "childSeat": 10,
     "premiumZoneBoost": 1.1,
     "fuelVolatility": 1,
-    "priceMarkup": 1.21,
-    "distanceDiscountMaxPercent": 50,
-    "distanceDiscountSaturationKm": 30
+    "priceMarkup": 1,
+    "distanceDiscountMaxPercent": 0,
+    "distanceDiscountSaturationKm": 30,
+    "extraPassengerFee": 5
   }
 }

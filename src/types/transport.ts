@@ -40,6 +40,11 @@ export interface Modifiers {
   distanceDiscountMaxPercent: number;
   distanceDiscountSaturationKm: number;
   municipioMultipliers?: Record<string, number>;
+  /**
+   * Added for every passenger after the first, per leg, in the currency.
+   * Missing or 0: passengers are not charged separately.
+   */
+  extraPassengerFee?: number;
 }
 
 export interface TransferConfig {
@@ -91,6 +96,9 @@ export interface TransferPriceResult {
     markupApplied: number;
     minimumPriceApplied: boolean;
     municipioMultiplierApplied?: number;
+    extraPassengers?: number;
+    extraPassengerFee?: number;
+    extraPassengersApplied?: number;
   };
 }
 

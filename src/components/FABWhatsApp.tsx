@@ -1,43 +1,56 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useBrand } from '../contexts/BrandContext';
-import { generateWhatsAppMessage } from '../utils/whatsapp';
-import { playClickFx, playHoverFx } from '../lib/soundEngine';
+import { useI18n } from '../contexts/I18nContext';
+import { whatsappLink } from '../lib/contactLine';
+import { localeText } from '../lib/localeText';
+import { track } from '../lib/activity';
 
 interface FABWhatsAppProps {
   phoneNumber?: string;
-  /** Overrides the default enquiry, which is built from the configured brand. */
-  message?: string;
+  /** What the chat is about, e.g. a tour's name; the greeting mentions it. */
+  topic?: string;
 }
 
-const FABWhatsApp: React.FC<FABWhatsAppProps> = ({ phoneNumber, message }) => {
+/**
+ * The green button in the corner, on every page.
+ *
+ * Rendered once, by the app shell, so no page can forget it. It sits above
+ * every bar and menu (see `.whatsapp-fab` in globals.css) and is lifted above
+ * the pages that keep their own booking bar along the bottom of a phone.
+ * The chat opens with a greeting in the guest's language, followed by the
+ * same greeting in Spanish.
+ */
+const FABWhatsApp: React.FC<FABWhatsAppProps> = ({ phoneNumber, topic }) => {
   const { brandSettings } = useBrand();
-  const effectivePhone = phoneNumber || brandSettings.phoneNumber;
-  const brandName = brandSettings.brandName;
+  const { locale } = useI18n();
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/admin')) return null;
 
-  // Built from the configured brand rather than hardcoded, so renaming the
-  // company in the admin panel renames it here too.
-  const effectiveMessage =
-    message || `Hola! Me gustaría información sobre los tours de ${brandName}.`;
+  const href = whatsappLink(phoneNumber || brandSettings.phoneNumber, locale, brandSettings.brandName, topic);
+  if (!href) return null;
 
-  const handleClick = () => {
-    playClickFx();
-    window.open(generateWhatsAppMessage(effectivePhone, effectiveMessage), '_blank');
-  };
+  const label = localeText(locale, {
+    en: 'Chat with us on WhatsApp',
+    es: 'Escríbenos por WhatsApp',
+    fr: 'Écrivez-nous sur WhatsApp',
+    de: 'Schreiben Sie uns auf WhatsApp',
+  });
 
   return (
-    <button
-      onClick={handleClick}
-      onMouseEnter={() => playHoverFx()}
-      className="whatsapp-fab animate-fab-glow-wave fixed bottom-6 right-6 z-50 flex h-14 items-center justify-center gap-2.5 rounded-full border-[2.5px] border-ink bg-jungle px-5 text-white transition-transform duration-200 hover:-translate-y-1 hover:bg-jungle-light hover:text-ink"
-      aria-label="Contact via WhatsApp"
-      title={`Chat with ${brandName} on WhatsApp`}
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      onClick={() => track('whatsapp', { source: 'fab', locale })}
+      className="whatsapp-fab grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white no-underline transition-transform duration-200 hover:-translate-y-0.5"
+      aria-label={label}
     >
-      <FaWhatsapp className="h-7 w-7" />
-      <span className="hidden text-xs font-extrabold uppercase tracking-wider sm:inline">
-        WhatsApp Concierge
-      </span>
-    </button>
+      <span className="whatsapp-fab-ring" aria-hidden="true" />
+      <FaWhatsapp className="h-7 w-7" aria-hidden="true" />
+      <span className="whatsapp-fab-label">{label}</span>
+    </a>
   );
 };
 

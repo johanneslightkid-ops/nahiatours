@@ -1,4 +1,5 @@
-# Deploys Willy Tours (branch el-cortecito) — the gallery design — to its own Worker.
+# Deploys N&I Transport Punta Cana (branch el-cortecito) to its own Worker.
+# (Earlier names of this site: El Cortecito Tours, Willy Tours.)
 #
 # A SEPARATE SITE out of the same repository, branched from `elcortecito`
 # and never merged into any other branch (see CLAUDE.md). Its own Worker,
@@ -25,7 +26,7 @@
 # THE TOKEN is the repository's CLOUDFLARE_API_TOKEN secret (Workers Scripts:
 # Edit + Workers KV Storage: Edit), the same one every site branch uses.
 
-name: Deploy Willy Tours (el-cortecito)
+name: Deploy N&I Transport Punta Cana (el-cortecito)
 
 # `push` is the trigger that matters. GitHub registers a `workflow_dispatch`
 # workflow only once its file has appeared on the DEFAULT branch — and `main`
@@ -235,17 +236,18 @@ jobs:
         env:
           SOCIAL_RESET: 'true'
           BRAND_PATCH: >-
-            {"brandName":"Willy Tours","contactName":"Willy","phoneNumber":"+1 (809) 123 4567",
-            "paypalMeLink":"","verifoneLink":"","azulLink":"","cardnetLink":"","brandicon":"","stripeEnabled":false}
+            {"brandName":"N&I Transport Punta Cana","contactName":"Alex","phoneNumber":"+1 (809) 229 1225",
+            "secondaryPhoneNumber":"+1 (828) 439 8545","brandicon":"/brand/ni-transport-logo.webp","showBrandName":true,
+            "paypalMeLink":"","verifoneLink":"","azulLink":"","cardnetLink":"","stripeEnabled":false}
 
-      # The site was first stubbed as "El Cortecito Tours" and is called
-      # "Willy Tours" now. Renames the stored brand only while it still has the
-      # old stub name, so a name chosen later in the admin is never overwritten.
-      - name: Rename the brand to Willy Tours (once)
+      # The site was first stubbed as "El Cortecito Tours". Renames the stored
+      # brand only while it still has that old stub name, so a name chosen
+      # later in the admin is never overwritten.
+      - name: Rename the brand from its first stub name (once)
         run: node scripts/stub-brand.mjs
         env:
           ONLY_IF_BRAND_NAME: El Cortecito Tours
-          BRAND_PATCH: '{"brandName":"Willy Tours"}'
+          BRAND_PATCH: '{"brandName":"N&I Transport Punta Cana"}'
 
       # provision-kv → populate-local-data → sitemap → SEO → vite build.
       # provision-kv.mjs finds the namespace clone-kv just filled, by title.
@@ -362,10 +364,26 @@ jobs:
             {"url":"/imgs/tours/tour_party_boat_detail_9.jpg","type":"image","alt":"The party boat, Bávaro"},
             {"url":"/imgs/tours/tour_speed_boat_detail_5.jpg","type":"image","alt":"Caribbean speedboat"}]}
 
+      # Content that changed with the code: the N&I Transport brand, owner and
+      # both phone numbers; $1.40 per km with every vehicle at the same rate
+      # and $5 per extra passenger; seven new tours in all four languages.
+      # KV wins over the bundled JSON, so without this the deploy would show
+      # none of it. Applied once — the marker key migration:<id> records it —
+      # so whatever the operator changes in the admin afterwards stays. After
+      # the deploy, so the new logo, hero and tour photos are already served
+      # when the stored data starts naming them.
+      - name: Apply the N&I Transport content (once)
+        id: migrate
+        run: node scripts/kv-migrate-once.mjs
+        env:
+          MIGRATION_FILE: scripts/migrations/2026-12-ni-transport.json
+          BUILD_COMMIT: ${{ github.sha }}
+
       - name: Report where it landed
+        if: always()
         run: |
           {
-            echo "### Willy Tours (el-cortecito) deployed"
+            echo "### N&I Transport Punta Cana (el-cortecito) deployed"
             echo ""
             echo "<https://el-cortecito.johannes-neugschwentner.workers.dev>"
             echo ""
@@ -377,6 +395,12 @@ jobs:
               echo "> [!WARNING]"
               echo "> **KV was not copied.** The site is up, reading the seed data bundled at \`/data/*.json\`."
             else
-              echo "KV: ${{ steps.kv.outputs.keys_copied }} key(s) seeded from \`${{ steps.kv.outputs.source_title }}\` into \`el-cortecito-data\` (\`${{ steps.kv.outputs.namespace_id }}\`), the other site's guests, payments and credentials withheld; brand set to Willy Tours."
+              echo "KV: ${{ steps.kv.outputs.keys_copied }} key(s) seeded from \`${{ steps.kv.outputs.source_title }}\` into \`el-cortecito-data\` (\`${{ steps.kv.outputs.namespace_id }}\`), the other site's guests, payments and credentials withheld; brand set to N&I Transport Punta Cana."
             fi
+            echo ""
+            case "${{ steps.migrate.outcome }}" in
+              success) echo "Content migration \`2026-12-ni-transport\`: applied, or already applied before (see the step log)." ;;
+              failure) echo "> [!WARNING]"; echo "> **The content migration failed.** The new code is live, but the stored brand, prices and tours are unchanged." ;;
+              *)       echo "Content migration: did not run." ;;
+            esac
           } >> "$GITHUB_STEP_SUMMARY"

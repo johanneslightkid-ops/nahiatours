@@ -703,6 +703,17 @@ const Transport: React.FC = () => {
                             <span className="font-semibold text-ink">{t('includedInTotal', 'included')}</span>
                           </li>
                         )}
+                        {(priceResult.breakdown.extraPassengers ?? 0) > 0 && (priceResult.breakdown.extraPassengerFee ?? 0) > 0 && (
+                          <li className="flex justify-between gap-3">
+                            <span>
+                              👥 {({ es: 'Pasajeros adicionales', de: 'Weitere Mitreisende', fr: 'Passagers supplémentaires' } as Record<string, string>)[locale] ?? 'Extra passengers'}
+                            </span>
+                            <span className="font-semibold text-ink">
+                              {priceResult.breakdown.extraPassengers} × {money(priceResult.breakdown.extraPassengerFee ?? 0)}
+                              {tripType === 'round-trip' ? ' × 2' : ''}
+                            </span>
+                          </li>
+                        )}
                         {needsTwoVehicles && (
                           <li className="flex justify-between gap-3 text-mango-dark">
                             <span>🚐🚐 {t('doubleVehicle', 'Double vehicle')}</span>

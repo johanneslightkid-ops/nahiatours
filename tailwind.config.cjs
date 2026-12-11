@@ -1,13 +1,11 @@
 /**
- * Willy Tours — "La Galería".
+ * N&I Transport Punta Cana — "Noah & Ian".
  *
- * The site is a walk through a painter's gallery in a colonial street. The
- * palette is borrowed from the Dominican masters rather than from a travel
- * brochure: Cándido Bidó's ultramarine skies, his dark indigo contours and
- * the big yellow sun; Ada Balcácer's layered colour fields; the larimar
- * stone found only on this island; flamboyán in bloom, sugar cane, mamey and
- * bougainvillea on a whitewashed wall. Shapes are flat colour with a confident
- * outline and a small offset — a painted panel, not a glass card.
+ * A grown-up travel company rather than a cartoon: the deep navy and royal
+ * blue of the logo's badge, its gold, a Caribbean teal, on warm ivory and
+ * white. Hairline borders and soft, low shadows instead of thick outlines
+ * and hard offsets; a refined serif for headlines and a clean sans for
+ * everything you read or tap.
  *
  * The nine colour families every branch defines are all here, under the same
  * names, so the shared admin and planner code keeps resolving. Only their
@@ -20,131 +18,131 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // The painter's contour: deep indigo, almost night.
+        // The badge's navy: text, dark surfaces.
         ink: {
-          DEFAULT: '#1D2346',
-          soft: '#4A5175',
-          light: '#8A8FAD',
+          DEFAULT: '#0B1F3A',
+          soft: '#4A5A72',
+          light: '#8C99AD',
         },
-        // Primed canvas, from fresh gesso to an old wall.
+        // Ivory, sand and white.
         paper: {
-          DEFAULT: '#F7EFE1',
-          warm: '#F0E2C8',
-          deep: '#E2CDA6',
-          card: '#FFFBF3',
+          DEFAULT: '#F7F5F0',
+          warm: '#EFEBE3',
+          deep: '#DDD6C8',
+          card: '#FFFFFF',
         },
-        // The sun Bidó paints over every village.
+        // The gold of the ampersand.
         mango: {
-          light: '#FFDD6E',
-          DEFAULT: '#F5B921',
-          dark: '#C98A06',
+          light: '#F5E3AE',
+          DEFAULT: '#D9A92B',
+          dark: '#A87F12',
         },
-        // Flamboyán in June.
+        // A muted coral, for the rare warning.
         hibiscus: {
-          light: '#FF9E8A',
-          DEFAULT: '#E5482F',
-          dark: '#B3301D',
+          light: '#F2C2B8',
+          DEFAULT: '#C4553F',
+          dark: '#9A3C2A',
         },
-        // Larimar, the island's own blue stone.
+        // Caribbean teal.
         lagoon: {
-          light: '#A9E4EE',
-          DEFAULT: '#3FAFC9',
-          dark: '#1F7D94',
+          light: '#CBE8EA',
+          DEFAULT: '#2B8A96',
+          dark: '#1D6670',
         },
-        // Bidó's ultramarine sky.
+        // The logo's royal blue.
         sky: {
-          light: '#A9BAF5',
-          DEFAULT: '#2F4FD1',
-          dark: '#1A2F94',
+          light: '#CFDCF2',
+          DEFAULT: '#1F4E9E',
+          dark: '#163A78',
         },
-        // Cane field and royal palm.
+        // Deep green — WhatsApp and confirmations.
         jungle: {
-          light: '#B4D98A',
-          DEFAULT: '#4F9136',
-          dark: '#2F611E',
+          light: '#D3EADB',
+          DEFAULT: '#1F8A4C',
+          dark: '#166437',
         },
-        // Mamey and late afternoon.
+        // The sunset behind the letters.
         sunset: {
-          light: '#FFC09A',
-          DEFAULT: '#EE7A3C',
-          dark: '#BF5218',
+          light: '#F7D6B5',
+          DEFAULT: '#D9792B',
+          dark: '#A9561A',
         },
-        // Bougainvillea on a white wall.
+        // A quiet plum.
         grape: {
-          light: '#F2AEDB',
-          DEFAULT: '#BF3A8F',
-          dark: '#8A2266',
+          light: '#E2D7EC',
+          DEFAULT: '#6B4E8C',
+          dark: '#4D3568',
         },
         // Roles the admin panel is written against.
         coral: {
-          deep: '#B3301D',
+          deep: '#9A3C2A',
         },
         sea: {
-          deep: '#1F7D94',
+          deep: '#1D6670',
         },
-        // Night over the Malecón, for the footer and the night planner.
+        // Night navy, for the footer and the dark bands.
         abyss: {
-          DEFAULT: '#141A3C',
-          light: '#263068',
+          DEFAULT: '#071426',
+          light: '#12284A',
         },
 
-        tropicalGreen: '#4F9136',
-        tropicalBlue: '#2F4FD1',
-        sandyBeige: '#F0E2C8',
-        sunsetOrange: '#EE7A3C',
-        oceanWave: '#3FAFC9',
+        tropicalGreen: '#1F8A4C',
+        tropicalBlue: '#1F4E9E',
+        sandyBeige: '#EFEBE3',
+        sunsetOrange: '#D9792B',
+        oceanWave: '#2B8A96',
       },
-      // `border-ink` is everywhere in the shared markup: here it is the
-      // painter's line — indigo, and confident.
+      // `border-ink` is everywhere in the shared markup. Here it is a hairline,
+      // not a painter's contour.
       borderColor: {
         ink: {
-          DEFAULT: '#1D2346',
-          soft: 'rgb(29 35 70 / 0.45)',
-          light: 'rgb(29 35 70 / 0.18)',
+          DEFAULT: 'rgb(11 31 58 / 0.14)',
+          soft: 'rgb(11 31 58 / 0.22)',
+          light: 'rgb(11 31 58 / 0.08)',
         },
       },
       fontFamily: {
-        heading: ['"DM Serif Display"', 'Georgia', 'serif'],
-        display: ['"DM Serif Display"', 'Georgia', 'serif'],
-        serif: ['"DM Serif Display"', 'Georgia', 'serif'],
-        sans: ['Figtree', 'system-ui', 'sans-serif'],
-        body: ['Figtree', 'system-ui', 'sans-serif'],
-        accent: ['Caveat', 'cursive'],
-        script: ['Caveat', 'cursive'],
+        heading: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif'],
+        body: ['Manrope', 'system-ui', 'sans-serif'],
+        // The hand-written notes of the old design read as small caps now.
+        accent: ['Manrope', 'system-ui', 'sans-serif'],
+        script: ['Manrope', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
-        'sun-rays': 'radial-gradient(circle at 50% 50%, rgba(255,221,110,0.6) 0%, transparent 60%)',
-        'sky-wash': 'linear-gradient(180deg, #2F4FD1 0%, #4F6FE0 55%, #A9BAF5 100%)',
-        'sunset-wash': 'linear-gradient(180deg, #F5B921 0%, #EE7A3C 55%, #E5482F 100%)',
-        'lagoon-wash': 'linear-gradient(180deg, #A9E4EE 0%, #3FAFC9 60%, #1F7D94 100%)',
-        'jungle-wash': 'linear-gradient(180deg, #B4D98A 0%, #4F9136 60%, #2F611E 100%)',
-        'paper-wash': 'linear-gradient(180deg, #F7EFE1 0%, #F0E2C8 100%)',
-        'abyss-wash': 'linear-gradient(180deg, #263068 0%, #141A3C 100%)',
+        'sun-rays': 'radial-gradient(circle at 50% 50%, rgba(217,169,43,0.25) 0%, transparent 60%)',
+        'sky-wash': 'linear-gradient(180deg, #163A78 0%, #1F4E9E 100%)',
+        'sunset-wash': 'linear-gradient(135deg, #D9A92B 0%, #D9792B 100%)',
+        'lagoon-wash': 'linear-gradient(180deg, #CBE8EA 0%, #2B8A96 100%)',
+        'jungle-wash': 'linear-gradient(180deg, #D3EADB 0%, #1F8A4C 100%)',
+        'paper-wash': 'linear-gradient(180deg, #F7F5F0 0%, #EFEBE3 100%)',
+        'abyss-wash': 'linear-gradient(180deg, #12284A 0%, #071426 100%)',
       },
       boxShadow: {
-        // A painted panel lifts off the wall by a small, hard offset in the
-        // contour colour — the names are the shared markup's.
-        'ink-sm': '3px 3px 0 0 rgba(29, 35, 70, 0.9)',
-        'ink': '5px 5px 0 0 rgba(29, 35, 70, 0.9)',
-        'ink-lg': '8px 8px 0 0 rgba(29, 35, 70, 0.9)',
-        'ink-xl': '12px 12px 0 0 rgba(29, 35, 70, 0.9)',
-        'mango': '5px 5px 0 0 #C98A06',
-        'lagoon': '5px 5px 0 0 #1F7D94',
-        'hibiscus': '5px 5px 0 0 #B3301D',
-        'lift': '0 14px 30px -14px rgba(29, 35, 70, 0.45)',
-        'glow': '0 0 0 6px rgba(255, 221, 110, 0.45)',
+        // Soft, low, navy-tinted. The names are the shared markup's.
+        'ink-sm': '0 1px 2px rgba(11, 31, 58, 0.06), 0 2px 8px -2px rgba(11, 31, 58, 0.08)',
+        'ink': '0 2px 4px rgba(11, 31, 58, 0.04), 0 10px 24px -8px rgba(11, 31, 58, 0.14)',
+        'ink-lg': '0 4px 8px rgba(11, 31, 58, 0.04), 0 18px 40px -12px rgba(11, 31, 58, 0.20)',
+        'ink-xl': '0 8px 16px rgba(11, 31, 58, 0.05), 0 30px 70px -20px rgba(11, 31, 58, 0.28)',
+        'mango': '0 10px 24px -10px rgba(168, 127, 18, 0.55)',
+        'lagoon': '0 10px 24px -10px rgba(29, 102, 112, 0.5)',
+        'hibiscus': '0 10px 24px -10px rgba(154, 60, 42, 0.5)',
+        'lift': '0 14px 30px -14px rgba(11, 31, 58, 0.35)',
+        'glow': '0 0 0 4px rgba(217, 169, 43, 0.28)',
       },
       borderRadius: {
-        'sm': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '20px',
-        '2xl': '24px',
-        '3xl': '30px',
-        // A hand-cut paper shape and a sun.
-        'blob': '42% 58% 55% 45% / 50% 44% 56% 50%',
-        'leaf': '70% 14% 70% 14% / 70% 14% 70% 14%',
-        'pebble': '55% 45% 52% 48% / 46% 56% 44% 54%',
+        'sm': '6px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '16px',
+        '2xl': '20px',
+        '3xl': '24px',
+        // The old hand-cut shapes, squared off.
+        'blob': '20px',
+        'leaf': '20px',
+        'pebble': '20px',
       },
       animation: {
         'float': 'float 6s ease-in-out infinite',

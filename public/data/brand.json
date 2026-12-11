@@ -1,15 +1,19 @@
 {
-  "brandName": "Willy Tours",
-  "contactName": "Willy",
-  "phoneNumber": "+1 (809) 123 4567",
+  "brandName": "N&I Transport Punta Cana",
+  "contactName": "Alex",
+  "phoneNumber": "+1 (809) 229 1225",
   "paypalMeLink": "",
   "verifoneLink": "",
   "azulLink": "",
   "cardnetLink": "",
-  "brandicon": "",
+  "brandicon": "/brand/ni-transport-logo.webp",
   "heroMedia": [
-    { "url": "/videos/partyboat.webm", "type": "video", "alt": "A party boat off El Cortecito, painted" },
-    { "url": "/imgs/tours/tour_party_boat_detail_9.jpg", "type": "image", "alt": "The party boat, Bávaro" },
-    { "url": "/imgs/tours/tour_speed_boat_detail_5.jpg", "type": "image", "alt": "Caribbean speedboat" }
-  ]
+    {
+      "url": "/imgs/hero/hero-saona-1600.webp",
+      "type": "image",
+      "alt": "Saona Island"
+    }
+  ],
+  "secondaryPhoneNumber": "+1 (828) 439 8545",
+  "showBrandName": true
 }

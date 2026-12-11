@@ -730,5 +730,185 @@
         "localPath": "imgs/tours/tour_jetski_detail_4.jpg"
       }
     ]
+  },
+  {
+    "title": "Ausritt am Macao Beach: Hufe in der Brandung",
+    "description": "Macao ist einer der letzten wilden Strände dieser Küste — keine Hotels, nur Palmen, Sand und Atlantikwellen. Sie reiten dorthin, wie man es früher tat: auf einem ruhigen, gut gepflegten Pferd durch das Hinterland bis an den Strand, mit einem einheimischen Guide, der jedes Pferd beim Namen kennt (und weiß, welches gern für ein Grasbüschel anhält).\n\n**Höhepunkte:**\n• Ritt durch Felder und Palmenhaine bis zum Macao Beach\n• Im Schritt und, wer möchte, ein leichter Trab an der Wasserlinie\n• Zeit für Fotos mit den Pferden am Meer\n• Kleine Gruppen, Pferde passend zum Reiter — Anfänger willkommen\n\n**Dauer:** ca. 3½ Stunden inklusive Hoteltransfer (etwa 1½ Stunden im Sattel)\n\n**Inklusive:**\n• Hin- und Rücktransfer ab Hotel\n• Pferd, Helm und Reitguide\n• Wasser\n\n**Gut zu wissen:** Lange Hose und geschlossene Schuhe tragen. Ab 6 Jahren; Höchstgewicht ca. 110 kg. Die Pferde sind sanft, die Sonne nicht: Sonnencreme nicht vergessen.",
+    "pricing": [
+      {
+        "tier": "Personen",
+        "price": "$49"
+      }
+    ],
+    "images": [
+      {
+        "role": "detail_1",
+        "localPath": "imgs/tours/tour_horseback_detail_1.jpg"
+      },
+      {
+        "role": "detail_2",
+        "localPath": "imgs/tours/tour_horseback_detail_2.jpg"
+      }
+    ]
+  },
+  {
+    "title": "Quad-Abenteuer: Macao Beach & Höhlenbad",
+    "description": "Für alle, die lieber einen Lenker als ein Lenkrad in der Hand haben. Sie fahren Ihr eigenes Quad (oder teilen es) über rote Erdpisten, durch Zuckerrohr- und Kakaoland, bis zum Macao Beach und zu einem Süßwasser-Höhlenbecken, in dem der Staub so schnell wieder abgeht, wie er gekommen ist.\n\n**Höhepunkte:**\n• Eigenes Quad auf Offroad-Pisten, durchgehend geführt\n• Bad in einem natürlichen Höhlenbecken (Cenote)\n• Stopp am Macao Beach\n• Besuch einer Ranch mit Kaffee, Kakao und Mamajuana zum Probieren\n\n**Dauer:** ca. 4 Stunden inklusive Hoteltransfer\n\n**Inklusive:**\n• Hin- und Rücktransfer ab Hotel\n• Quad, Helm und Brille\n• Guide, Wasser und Verkostung\n\n**Gut zu wissen:** Fahrer brauchen einen Führerschein und müssen mindestens 18 sein; Kinder fahren als Beifahrer mit. Sie werden schmutzig — genau darum geht es. Preis pro Person bei geteiltem Quad; Einzelquad auf Anfrage.",
+    "pricing": [
+      {
+        "tier": "Personen",
+        "price": "$45"
+      }
+    ],
+    "images": [
+      {
+        "role": "detail_1",
+        "localPath": "imgs/tours/tour_buggies_detail_7.jpg"
+      },
+      {
+        "role": "detail_2",
+        "localPath": "imgs/tours/tour_buggies_detail_8.jpg"
+      },
+      {
+        "role": "detail_3",
+        "localPath": "imgs/tours/tour_buggies_detail_9.jpg"
+      },
+      {
+        "role": "detail_4",
+        "localPath": "imgs/tours/tour_buggies_detail_10.jpg"
+      }
+    ]
+  },
+  {
+    "title": "Stadttour Higüey: Basilika, Markt, Zigarren & Kaffee",
+    "description": "Vierzig Minuten vom Strand liegt die eigentliche Hauptstadt der Provinz — und die meistbesuchte Kirche der Karibik. Ihr Guide zeigt Ihnen Higüey so, wie die Einheimischen es leben: die aufstrebende Basilika Nuestra Señora de la Altagracia, das bunte Treiben auf dem Markt und die ruhige, duftende Arbeit beim Zigarrenrollen und Kaffeerösten.\n\n**Höhepunkte:**\n• Die Basilika Nuestra Señora de la Altagracia, ein Wahrzeichen der Architektur des 20. Jahrhunderts\n• Rundgang über den lebhaften Markt von Higüey\n• Zigarrenmanufaktur: von Hand gerollt, auf Wunsch zum Probieren\n• Verkostung von dominikanischem Kaffee, Kakao und frischem Obst\n\n**Dauer:** ca. 5 Stunden inklusive Hoteltransfer\n\n**Inklusive:**\n• Hin- und Rücktransfer im klimatisierten Fahrzeug\n• Zweisprachiger Guide\n• Verkostung von Kaffee, Kakao und Obst\n\n**Gut zu wissen:** Die Basilika ist eine aktive Kirche: Schultern und Knie bitte bedeckt. Etwas Bargeld für den Markt mitnehmen — Handeln gehört dazu.",
+    "pricing": [
+      {
+        "tier": "Personen",
+        "price": "$59"
+      }
+    ],
+    "images": [
+      {
+        "role": "detail_1",
+        "localPath": "imgs/tours/tour_higuey_detail_1.jpg"
+      },
+      {
+        "role": "detail_2",
+        "localPath": "imgs/tours/tour_higuey_detail_2.jpg"
+      },
+      {
+        "role": "detail_3",
+        "localPath": "imgs/tours/tour_higuey_detail_3.jpg"
+      }
+    ]
+  },
+  {
+    "title": "Altos de Chavón: das Steindorf über dem Fluss",
+    "description": "Es sieht aus wie fünfhundert Jahre alt — gebaut wurde es in den 1970ern, Stein für Stein, als mediterranes Künstlerdorf auf einer Klippe über dem Río Chavón. Schlendern Sie durch die Kopfsteingassen, zur kleinen Kirche St. Stanislaus, zu Werkstätten und Galerien und zum Amphitheater im griechischen Stil, in dem schon Sinatra sang — und dann zum Ausblick, den Filmemacher so lieben.\n\n**Höhepunkte:**\n• Kopfsteingassen, Galerien und Kunsthandwerk\n• Kirche St. Stanislaus und das Amphitheater mit 5.000 Plätzen\n• Der Blick von der Terrasse über die Schlucht des Río Chavón\n• Halt in La Romana auf dem Weg\n\n**Dauer:** ca. 5 Stunden inklusive Hoteltransfer\n\n**Inklusive:**\n• Hin- und Rücktransfer im klimatisierten Fahrzeug\n• Eintritt Altos de Chavón\n• Zweisprachiger Guide\n\n**Gut zu wissen:** Bequeme Schuhe für das Kopfsteinpflaster. Mittagessen ist nicht inbegriffen, im Dorf gibt es aber gute Restaurants — Ihr Guide verrät Ihnen, welches die beste Aussicht hat.",
+    "pricing": [
+      {
+        "tier": "Personen",
+        "price": "$65"
+      }
+    ],
+    "images": [
+      {
+        "role": "detail_1",
+        "localPath": "imgs/tours/tour_altos_chavon_detail_1.jpg"
+      },
+      {
+        "role": "detail_2",
+        "localPath": "imgs/tours/tour_altos_chavon_detail_2.jpg"
+      },
+      {
+        "role": "detail_3",
+        "localPath": "imgs/tours/tour_altos_chavon_detail_3.jpg"
+      },
+      {
+        "role": "detail_4",
+        "localPath": "imgs/tours/tour_altos_chavon_detail_4.jpg"
+      },
+      {
+        "role": "detail_5",
+        "localPath": "imgs/tours/tour_altos_chavon_detail_5.jpg"
+      }
+    ]
+  },
+  {
+    "title": "Samaná & Cayo Levantado: Wale und eine Insel aus weißem Sand",
+    "description": "Ein ganzer Tag in den Norden zur Bucht von Samaná. Von Januar bis März kommen Tausende Buckelwale hierher, um sich zu paaren und ihre Kälber zur Welt zu bringen — die Bootsfahrt zu ihnen gehört zu den großen Naturerlebnissen der Karibik. Den Rest des Jahres, und nach den Walen sowieso, endet der Tag auf Cayo Levantado, einer kleinen Insel mit weißem Sand und kristallklarem Wasser.\n\n**Höhepunkte:**\n• Buckelwal-Beobachtung in der Bucht von Samaná (Mitte Januar bis Ende März)\n• Freizeit auf der Insel Cayo Levantado\n• Die landschaftlich schöne Fahrt durch den Norden der Insel\n• Mittagessen mit Blick auf die Bucht\n\n**Dauer:** ganzer Tag, ca. 12 Stunden inklusive Transfer\n\n**Inklusive:**\n• Hin- und Rücktransfer im klimatisierten Fahrzeug\n• Bootsfahrt in der Bucht von Samaná und nach Cayo Levantado\n• Mittagessen und Softdrinks\n• Zweisprachiger Guide\n\n**Gut zu wissen:** Früher Start — die Fahrt ist lang und lohnt sich. Wale sind wilde Tiere und nicht garantiert, in der Saison aber sehr wahrscheinlich. Außerhalb der Walsaison fährt das Boot direkt zur Insel.",
+    "pricing": [
+      {
+        "tier": "Personen",
+        "price": "$119"
+      }
+    ],
+    "images": [
+      {
+        "role": "detail_1",
+        "localPath": "imgs/tours/tour_samana_levantado_detail_1.jpg"
+      },
+      {
+        "role": "detail_2",
+        "localPath": "imgs/tours/tour_saman_detail_2.jpg"
+      },
+      {
+        "role": "detail_3",
+        "localPath": "imgs/tours/tour_samana_levantado_detail_2.jpg"
+      },
+      {
+        "role": "detail_4",
+        "localPath": "imgs/tours/tour_saman_detail_3.jpg"
+      },
+      {
+        "role": "detail_5",
+        "localPath": "imgs/tours/tour_saman_detail_6.jpg"
+      }
+    ]
+  },
+  {
+    "title": "Nationalpark Los Haitises: Mangroven, Höhlen & Inselchen",
+    "description": "Eine Landschaft wie erfunden: Hunderte dschungelbewachsene Kalksteinkegel, die aus dem Wasser ragen, Mangrovenkanäle, Fregattvögel und Pelikane am Himmel und Höhlen, in denen die Taíno vor Jahrhunderten ihre Zeichnungen hinterließen. Sie erkunden alles per Boot von der Bucht von Samaná aus, mit einem Guide, der die Geschichten des Parks kennt.\n\n**Höhepunkte:**\n• Bootsfahrt durch die Mangroven und zwischen den Kalksteininseln\n• Taíno-Höhlenmalereien in den Höhlen San Gabriel und La Línea\n• Vogelkolonien mit Fregattvögeln, Pelikanen und Reihern\n• Mittagessen und die Panoramafahrt in den Norden\n\n**Dauer:** ganzer Tag, ca. 11 Stunden inklusive Transfer\n\n**Inklusive:**\n• Hin- und Rücktransfer im klimatisierten Fahrzeug\n• Bootsfahrt und Eintritt in den Nationalpark\n• Mittagessen und Softdrinks\n• Zweisprachiger Guide\n\n**Gut zu wissen:** Schuhe mit gutem Profil tragen — die Höhlenwege sind uneben. Mückenschutz und eine leichte Regenjacke einpacken: Das ist ein Regenwald, und er nimmt seinen Namen ernst.",
+    "pricing": [
+      {
+        "tier": "Personen",
+        "price": "$99"
+      }
+    ],
+    "images": [
+      {
+        "role": "detail_1",
+        "localPath": "imgs/tours/tour_los_haitises_detail_1.jpg"
+      },
+      {
+        "role": "detail_2",
+        "localPath": "imgs/tours/tour_saman_detail_5.jpg"
+      }
+    ]
+  },
+  {
+    "title": "Marinarium-Schnorcheltour: Ammenhaie, Rochen & Naturpool",
+    "description": "Ein halber Tag auf dem Wasser für alle, die sehen möchten, was darin lebt. Ein Katamaran bringt Sie an der Küste entlang zu einem geschützten Riffbereich, in dem friedliche Ammenhaie und Stachelrochen um Sie herumgleiten, und weiter zu einem hüfttiefen Naturpool mitten im Meer — auf Wunsch mit einem Drink in der Hand.\n\n**Höhepunkte:**\n• Schnorcheln mit Ammenhaien und Rochen in einem Schutzgebiet\n• Stopp am Korallenriff mit bunten Fischen\n• Der Naturpool: hüfttiefes türkisfarbenes Wasser weit vor der Küste\n• Katamaranfahrt mit Musik, Getränken und Snacks an Bord\n\n**Dauer:** ca. 4 Stunden inklusive Hoteltransfer\n\n**Inklusive:**\n• Hin- und Rücktransfer ab Hotel\n• Katamaranfahrt und Schnorchelausrüstung\n• Open Bar (Softdrinks, Bier, Rum) und Snacks\n• Professionelle Crew und Guide\n\n**Gut zu wissen:** Ammenhaie sind ruhige Bodenbewohner, und die Guides sind mit Ihnen im Wasser. Nichtschwimmer bleiben mit Schwimmweste im Naturpool. Bitte riffschonende Sonnencreme mitbringen.",
+    "pricing": [
+      {
+        "tier": "Personen",
+        "price": "$89"
+      }
+    ],
+    "images": [
+      {
+        "role": "detail_1",
+        "localPath": "imgs/tours/tour_marinarium_detail_1.jpg"
+      },
+      {
+        "role": "detail_2",
+        "localPath": "imgs/tours/tour_marinarium_detail_2.jpg"
+      },
+      {
+        "role": "detail_3",
+        "localPath": "imgs/tours/tour_marinarium_detail_3.jpg"
+      }
+    ]
   }
 ]
