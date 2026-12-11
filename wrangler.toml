@@ -35,11 +35,16 @@ account_id = "d5272033401c64f8cc6ce650a8321cb2"
 # A brand-new Worker is not guaranteed a workers.dev subdomain unless it asks.
 workers_dev = true
 
-# Wakes the Worker every hour so the daily traveller stories (Admin → Blog →
-# Automation) go out at the hour the admin picked. Off until the admin turns
-# it on; a tick with nothing due reads one KV key and returns.
-[triggers]
-crons = ["0 * * * *"]
+# No cron here. The hourly tick that sends out the daily traveller stories
+# (Admin → Blog → Automation) cannot be added: the Cloudflare account is on
+# Workers Free, whose 5 cron triggers are all taken by the other sites, and
+# `wrangler deploy` fails outright on the schedules call (code 10072) —
+# after the code is live, so every step that follows a deploy is skipped.
+# Articles are written with Blog → Automation → "write one now" meanwhile.
+# Once a slot is free (or the account is on Workers Paid), put back:
+#
+#   [triggers]
+#   crons = ["0 * * * *"]
 
 # Static build output. `single-page-application` serves index.html for paths
 # with no matching file, which is what React Router needs for /tours, /plan and
