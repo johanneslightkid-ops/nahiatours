@@ -1,6 +1,12 @@
 import { ApiError, apiGet, apiPost, apiPut } from './apiClient';
+import type { GuestReviewDetails } from '../../shared/guestReview';
 
-export interface TestimonialRecord {
+/**
+ * A review. The guest-review fields (style, transcript, photos, consent, …)
+ * only exist on reviews left through the review wizard, and the private ones
+ * are only ever served to the admin (functions/api/data.ts).
+ */
+export interface TestimonialRecord extends GuestReviewDetails {
   id: string;
   name: string;
   email: string;

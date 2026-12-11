@@ -19,9 +19,43 @@ export interface RawBlogArticle {
   prelude?: string | { en?: string; es?: string };
   /** Photographs referenced from the body as [[IMAGE-1]] … in order. */
   images?: string[];
+  /** Stable IDs of related tours in the Tours catalogue. */
+  relatedTourIds?: number[];
   /** Per-platform social cut, written alongside the article. */
   social?: Array<{ platform: string; text: string; hashtags?: string[] }>;
+  /** Set on traveller stories written by the daily automation. */
+  story?: BlogStory;
 }
+
+/**
+ * Who tells the story, in this article's language.
+ *  • traveler-story — the daily story; the travellers are composites, and the
+ *    page says so beside the byline.
+ *  • guest-story — written up from a real guest's own spoken review, with
+ *    their permission, under their first name and initial.
+ */
+export interface BlogStory {
+  kind: 'traveler-story' | 'guest-story';
+  /** "Maya & Daniel, 34 and 36, from Toronto — tenth anniversary". */
+  travelers: string;
+  region?: string;
+  party?: string;
+  testimonialId?: string;
+}
+
+const normalizeStory = (value: unknown): BlogStory | undefined => {
+  if (!value || typeof value !== 'object') return undefined;
+  const story = value as Record<string, unknown>;
+  if (story.kind !== 'traveler-story' && story.kind !== 'guest-story') return undefined;
+  if (typeof story.travelers !== 'string' || !story.travelers.trim()) return undefined;
+  return {
+    kind: story.kind,
+    travelers: story.travelers.trim(),
+    ...(typeof story.region === 'string' ? { region: story.region } : {}),
+    ...(typeof story.party === 'string' ? { party: story.party } : {}),
+    ...(typeof story.testimonialId === 'string' ? { testimonialId: story.testimonialId } : {}),
+  };
+};
 
 export interface SocialCutRecord {
   platform: string;
@@ -42,7 +76,9 @@ export interface BlogArticle {
   caption: string;
   prelude: string;
   images: string[];
+  relatedTourIds: number[];
   social: SocialCutRecord[];
+  story?: BlogStory;
 }
 
 const getLocalizedValue = (value: unknown, locale: Locale): string => {
@@ -97,6 +133,9 @@ const normalizeBlogArticle = (rawArticle: RawBlogArticle, locale: Locale): BlogA
     caption: getLocalizedValue(rawArticle.caption, locale),
     prelude: getLocalizedValue(rawArticle.prelude, locale),
     images: Array.isArray(rawArticle.images) ? rawArticle.images.filter(Boolean) : [],
+    relatedTourIds: Array.isArray(rawArticle.relatedTourIds)
+      ? rawArticle.relatedTourIds.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0)
+      : [],
     social: Array.isArray(rawArticle.social)
       ? rawArticle.social
           .filter((cut) => cut && cut.platform && cut.text)
@@ -106,6 +145,7 @@ const normalizeBlogArticle = (rawArticle: RawBlogArticle, locale: Locale): BlogA
             hashtags: Array.isArray(cut.hashtags) ? cut.hashtags.map(String) : [],
           }))
       : [],
+    story: normalizeStory(rawArticle.story),
   };
 };
 
@@ -172,7 +212,12 @@ export const saveBlogArticle = async (article: BlogArticle, locale: Locale): Pro
     // Check if article with this id already exists, update it or append
     const existingIndex = rawArticles.findIndex((r: any) => String(r.id) === article.id || r.slug === article.slug);
     
+    // Fields this panel does not edit (and ones added later) survive a save.
+    const previous = existingIndex >= 0 && rawArticles[existingIndex] && typeof rawArticles[existingIndex] === 'object'
+      ? (rawArticles[existingIndex] as Record<string, unknown>)
+      : {};
     const newRawArticle = {
+      ...previous,
       id: article.id,
       title: article.title,
       tour: article.tour,
@@ -185,7 +230,9 @@ export const saveBlogArticle = async (article: BlogArticle, locale: Locale): Pro
       caption: article.caption,
       prelude: article.prelude,
       images: article.images,
+      relatedTourIds: article.relatedTourIds,
       social: article.social,
+      ...(article.story ? { story: article.story } : {}),
     };
 
     if (existingIndex >= 0) {

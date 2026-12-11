@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FaCheck,
+  FaExternalLinkAlt,
   FaEye,
   FaEyeSlash,
   FaPlus,
@@ -8,13 +9,21 @@ import {
   FaStar,
   FaTrash,
   FaUndo,
+  FaVideo,
 } from 'react-icons/fa';
+import { MdAutoStories } from 'react-icons/md';
 import {
   getTestimonials,
   saveTestimonials,
   TestimonialRecord,
 } from '../../services/testimonialService';
 import { useI18n } from '../../contexts/I18nContext';
+import {
+  loadReviewArticleJobs,
+  writeReviewArticle,
+  type ReviewArticleJob,
+} from '../../services/guestReviewService';
+import { abbreviateName, reviewThumbnail, videoPoster } from '../../../shared/guestReview';
 
 /**
  * Reseñas — the panel that did not exist.
@@ -58,6 +67,143 @@ const Stars: React.FC<{ value: number; onChange?: (v: number) => void }> = ({ va
   </div>
 );
 
+const STYLE_LABEL: Record<string, string> = { formal: 'Formal', funny: 'Divertido', business: 'Profesional' };
+const LANGUAGE_LABEL: Record<string, string> = { en: 'Inglés', es: 'Español', fr: 'Francés', de: 'Alemán' };
+
+const chip = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold';
+
+/**
+ * What the review wizard brought with a review: the style the guest chose,
+ * what they actually said, their photos and videos, the two permissions, and
+ * the blog article their story may become.
+ */
+const GuestDetails: React.FC<{
+  review: TestimonialRecord;
+  savedReview?: TestimonialRecord;
+  job?: ReviewArticleJob;
+  writing: boolean;
+  onWrite: () => void;
+  onUsePhoto: (url: string) => void;
+}> = ({ review, savedReview, job, writing, onWrite, onUsePhoto }) => {
+  const media = review.media ?? [];
+  const consent = review.consent;
+  if (!review.transcript && !media.length && !consent && !review.style) return null;
+  const approvedSaved = savedReview ? savedReview.approved !== false : false;
+
+  const articleState = (() => {
+    if (!consent?.article) return null;
+    if (writing || job?.status === 'writing') return { tone: 'text-lagoon-dark', text: 'Escribiendo el artículo… (1–2 minutos)' };
+    if (job?.status === 'done') {
+      return { tone: 'text-jungle-dark', text: `Artículo escrito${job.visible === false ? ' (borrador)' : ''}: “${job.title}”` };
+    }
+    if (job?.status === 'failed') return { tone: 'text-hibiscus-dark', text: `Falló (${job.attempts}×): ${job.error}` };
+    if (!job) return { tone: 'text-ink-soft', text: 'Lo que contó es demasiado corto para un artículo.' };
+    if (!approvedSaved) return { tone: 'text-sunset-dark', text: 'Se escribirá cuando publiques y guardes la reseña.' };
+    return { tone: 'text-ink-soft', text: 'En cola: se escribe en la próxima hora, o ahora con el botón.' };
+  })();
+
+  return (
+    <div className="mt-4 space-y-3 rounded-2xl border border-lagoon/25 bg-lagoon/5 p-4">
+      <div className="flex flex-wrap gap-2">
+        {review.style && <span className={`${chip} bg-grape/10 text-grape-dark`}>Estilo: {STYLE_LABEL[review.style] ?? review.style}</span>}
+        {review.language && <span className={`${chip} bg-sky/10 text-sky-dark`}>{LANGUAGE_LABEL[review.language] ?? review.language}</span>}
+        {review.tourTitle && <span className={`${chip} bg-mango/15 text-ink`}>{review.tourTitle}</span>}
+        <span className={`${chip} ${consent?.article ? 'bg-jungle/10 text-jungle-dark' : 'bg-ink/5 text-ink-light'}`}>
+          Artículo: {consent?.article ? 'sí' : 'no'}
+        </span>
+        <span className={`${chip} ${consent?.media ? 'bg-jungle/10 text-jungle-dark' : 'bg-ink/5 text-ink-light'}`}>
+          Fotos públicas: {consent?.media ? 'sí' : 'no'}
+        </span>
+      </div>
+
+      {review.transcript && (
+        <details className="group">
+          <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.08em] text-ink-light">
+            Lo que dijo, sin editar ({review.transcript.split(/\s+/).filter(Boolean).length} palabras)
+          </summary>
+          <p className="mt-2 whitespace-pre-line rounded-xl bg-white p-3 text-sm leading-relaxed text-ink-soft">
+            {review.transcript}
+          </p>
+        </details>
+      )}
+
+      {media.length > 0 && (
+        <div>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-ink-light">
+            Fotos y vídeos ({media.length}){!consent?.media && ' — privados: solo para el equipo'}
+          </p>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            {media.map((item) => (
+              <div key={item.url} className="relative aspect-square overflow-hidden rounded-xl bg-ink/5">
+                <a href={item.url} target="_blank" rel="noreferrer" className="block h-full w-full">
+                  <img
+                    src={item.type === 'video' ? videoPoster(item.url) ?? '' : reviewThumbnail(item.url, 240)}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                  {item.type === 'video' && (
+                    <FaVideo className="absolute left-1.5 top-1.5 h-4 w-4 text-white drop-shadow" aria-label="vídeo" />
+                  )}
+                </a>
+                {item.type === 'image' && (
+                  <button
+                    type="button"
+                    onClick={() => onUsePhoto(item.url)}
+                    title="Usar como foto de la reseña"
+                    className="absolute bottom-1 right-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink"
+                  >
+                    Foto reseña
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {articleState && (
+        <div className="flex flex-col gap-2 border-t border-lagoon/20 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className={`flex items-start gap-2 text-sm font-semibold ${articleState.tone}`}>
+            <MdAutoStories className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              {articleState.text}
+              <span className="block text-xs font-normal text-ink-light">
+                Firmado como “{abbreviateName(review.name) || 'Un huésped'}”
+                {consent?.media ? ', con sus fotos.' : ', con fotos de la excursión.'}
+              </span>
+            </span>
+          </p>
+          <div className="flex shrink-0 gap-2">
+            {job?.status === 'done' && job.slug && (
+              <a
+                href={`/blog#${job.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-xs font-bold text-ink-soft hover:border-lagoon"
+              >
+                <FaExternalLinkAlt /> Ver
+              </a>
+            )}
+            {job && (
+              <button
+                type="button"
+                onClick={onWrite}
+                disabled={writing || !approvedSaved || job.status === 'writing'}
+                title={approvedSaved ? '' : 'Publica y guarda la reseña primero'}
+                className="inline-flex items-center gap-2 rounded-full bg-lagoon-dark px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+              >
+                <MdAutoStories />
+                {job.status === 'done' ? 'Escribir otro' : writing ? 'Escribiendo…' : 'Escribir ahora'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const TestimonialsAdmin: React.FC = () => {
   const { locale } = useI18n();
   const [items, setItems] = useState<TestimonialRecord[]>([]);
@@ -67,6 +213,13 @@ const TestimonialsAdmin: React.FC = () => {
   const [saved, setSaved] = useState(false);
   /** The list as it was last loaded, so "descartar cambios" has something to go back to. */
   const [original, setOriginal] = useState<TestimonialRecord[]>([]);
+  const [jobs, setJobs] = useState<Record<string, ReviewArticleJob>>({});
+  const [writingId, setWritingId] = useState('');
+
+  const loadJobs = async () => {
+    const list = await loadReviewArticleJobs().catch(() => [] as ReviewArticleJob[]);
+    setJobs(Object.fromEntries(list.map((job) => [job.id, job])));
+  };
 
   useEffect(() => {
     (async () => {
@@ -76,7 +229,22 @@ const TestimonialsAdmin: React.FC = () => {
       setOriginal(loaded);
       setLoading(false);
     })();
+    void loadJobs();
   }, [locale]);
+
+  const writeArticle = async (id: string) => {
+    setWritingId(id);
+    setProblem('');
+    try {
+      const job = await writeReviewArticle(id);
+      setJobs((prev) => ({ ...prev, [id]: job }));
+    } catch (error) {
+      setProblem(`No se pudo escribir el artículo: ${error instanceof Error ? error.message : String(error)}`);
+      void loadJobs();
+    } finally {
+      setWritingId('');
+    }
+  };
 
   const dirty = useMemo(
     () => JSON.stringify(items) !== JSON.stringify(original),
@@ -276,6 +444,15 @@ const TestimonialsAdmin: React.FC = () => {
                 />
               </div>
             </label>
+
+            <GuestDetails
+              review={t}
+              savedReview={original.find((entry) => entry.id === t.id)}
+              job={jobs[t.id]}
+              writing={writingId === t.id}
+              onWrite={() => void writeArticle(t.id)}
+              onUsePhoto={(url) => update(t.id, { profileImage: reviewThumbnail(url) })}
+            />
           </section>
         );
       })}

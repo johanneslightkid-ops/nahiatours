@@ -136,8 +136,14 @@ const fetchBundled = async <T>(
 };
 
 export const apiGet = async <T>(resource: string, params?: Record<string, string | number | boolean>): Promise<T> => {
+  // Settings that hold API keys are only served in full to the admin
+  // (functions/api/data.ts); everyone else reads them with the keys blanked.
+  const password = getAdminPassword();
   try {
-    return await apiFetch<T>(resource, params, { method: 'GET' });
+    return await apiFetch<T>(resource, params, {
+      method: 'GET',
+      headers: password ? { 'X-Admin-Password': password } : undefined,
+    });
   } catch (error) {
     const bundled = await fetchBundled<T>(resource, params);
     if (bundled !== null) {

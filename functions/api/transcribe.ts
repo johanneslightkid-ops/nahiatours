@@ -17,6 +17,31 @@ const MODEL = '@cf/openai/whisper-large-v3-turbo';
 const MAX_BASE64_LENGTH = 9_000_000;
 const LANGUAGES = new Set(['en', 'es', 'fr', 'de']);
 
+/**
+ * Whisper on the account's own binding. Also used by the guest review
+ * (functions/api/review.ts), which meters it per review session instead of
+ * asking for the admin password.
+ */
+export const transcribeAudio = async (
+  env: Record<string, any>,
+  audio: string,
+  language?: string
+): Promise<string> => {
+  if (!env.AI) throw new Error('Workers AI is not bound to this deployment.');
+  const result = await env.AI.run(MODEL, {
+    audio,
+    ...(language && LANGUAGES.has(language) ? { language } : {}),
+    // Silence at the start and end of a phone recording is where Whisper
+    // invents words; the voice filter trims it, and not conditioning on its
+    // own output stops a phrase from being repeated.
+    vad_filter: true,
+    condition_on_previous_text: false,
+  });
+  return String(result?.text ?? result?.transcription_info?.text ?? '').trim();
+};
+
+export const MAX_AUDIO_BASE64_LENGTH = MAX_BASE64_LENGTH;
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -54,17 +79,7 @@ export async function onRequest(context: { request: Request; env: Record<string,
   const language = LANGUAGES.has(String(body.language)) ? String(body.language) : undefined;
 
   try {
-    const result = await env.AI.run(MODEL, {
-      audio,
-      ...(language ? { language } : {}),
-      // Silence at the start and end of a phone recording is where Whisper
-      // invents words; the voice filter trims it, and not conditioning on its
-      // own output stops a phrase from being repeated.
-      vad_filter: true,
-      condition_on_previous_text: false,
-    });
-    const text = String(result?.text ?? result?.transcription_info?.text ?? '').trim();
-    return json({ ok: true, text });
+    return json({ ok: true, text: await transcribeAudio(env, audio, language) });
   } catch (error) {
     return json(
       { ok: false, error: `Whisper no pudo transcribir: ${error instanceof Error ? error.message : String(error)}` },

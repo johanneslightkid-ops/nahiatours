@@ -47,6 +47,8 @@ export const PROTECTED_RESOURCES = new Set([
   'contact-requests',
   'notify-config',
   'pay-attempts',
+  // The guest-review article queue (functions/api/review.ts): admin-only.
+  'review-article-queue',
 ]);
 
 /**
@@ -56,7 +58,16 @@ export const PROTECTED_RESOURCES = new Set([
  * Payment attempts (`pay:`), the activity log (`act:`) and rate-limit counters
  * (`rl:`) are guests' own details and stay with their endpoints too.
  */
-export const PROTECTED_PREFIXES = ['payment-order:', 'pay:', 'act:', 'rl:'];
+export const PROTECTED_PREFIXES = [
+  'payment-order:',
+  'pay:',
+  'act:',
+  'rl:',
+  // A guest's review session holds its access token; the rate counter, an
+  // address hash. Both are read only by /api/review.
+  'review-session:',
+  'review-rate:',
+];
 
 export const isProtectedResource = (key: string): boolean =>
   PROTECTED_RESOURCES.has(key) || PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix));

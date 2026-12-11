@@ -28,7 +28,13 @@ import { verifyAdminRequest } from '../../shared/adminAuth';
  * model that has been retired is stepped over rather than fatal.
  */
 
-type Provider = 'gemini' | 'cloudflare' | 'openrouter';
+type Provider = 'gemini' | 'cloudflare' | 'openrouter' | 'openai';
+
+/** Every provider, in the order a fallback considers them after the chosen one. */
+const ALL_PROVIDERS: Provider[] = ['openai', 'cloudflare', 'gemini', 'openrouter'];
+
+const isProvider = (value: unknown): value is Provider =>
+  typeof value === 'string' && (ALL_PROVIDERS as string[]).includes(value);
 
 interface ProviderSettings {
   apiKey?: string;
@@ -40,6 +46,7 @@ interface AISettings {
   gemini?: ProviderSettings;
   cloudflare?: ProviderSettings;
   openrouter?: ProviderSettings;
+  openai?: ProviderSettings;
   activeProvider?: Provider;
 }
 
@@ -52,7 +59,14 @@ interface AISettings {
  */
 const FALLBACK_MODELS: Record<Provider, string[]> = {
   gemini: ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'],
+  // ChatGPT through OpenAI's own API, paid per token with the operator's key.
+  // The mini models write a fluent 1000-word article for a fraction of a cent
+  // and are the ones every key has access to; the reasoning models (gpt-5,
+  // o-series) are selectable in the panel but not used as silent stand-ins.
+  openai: ['gpt-4.1-mini', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4o'],
   openrouter: [
+    'google/gemma-4-31b-it:free',
+    'google/gemma-4-26b-a4b-it:free',
     'meta-llama/llama-3.3-70b-instruct:free',
     'google/gemma-2-9b-it:free',
     'mistralai/mistral-7b-instruct:free',
@@ -136,6 +150,12 @@ const textOf = async (res: Response) => {
   }
 };
 
+const withoutPrivateReasoning = (text: string) =>
+  text
+    .replace(/<(think|thinking|analysis|reasoning)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(think|thinking|analysis|reasoning)\b[^>]*>[\s\S]*$/gi, '')
+    .trim();
+
 interface Attempt {
   provider: Provider;
   model: string;
@@ -182,10 +202,10 @@ const runGemini = async (
 
     if (res.ok) {
       const data: any = await res.json();
-      const text = (data.candidates?.[0]?.content?.parts || [])
+      const text = withoutPrivateReasoning((data.candidates?.[0]?.content?.parts || [])
         .map((p: any) => p.text || '')
         .join('')
-        .trim();
+      );
       if (text) return { text, model };
       attempts.push({
         provider: 'gemini',
@@ -242,12 +262,18 @@ const runOpenRouter = async (
         'HTTP-Referer': origin,
         'X-Title': 'Tour operator blog generator',
       },
-      body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature }),
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: maxTokens,
+        temperature,
+        reasoning: { exclude: true },
+      }),
     });
 
     if (res.ok) {
       const data: any = await res.json();
-      const text = (data.choices?.[0]?.message?.content || '').trim();
+      const text = withoutPrivateReasoning(data.choices?.[0]?.message?.content || '');
       if (text) return { text, model };
       attempts.push({
         provider: 'openrouter',
@@ -264,6 +290,77 @@ const runOpenRouter = async (
   }
 
   throw new Error('OpenRouter could not produce text.');
+};
+
+/**
+ * Reasoning models (gpt-5, o1, o3, o4…) take `max_completion_tokens` only,
+ * refuse any temperature but the default, and spend part of that budget
+ * thinking — so they get room to think and are asked to keep it short.
+ */
+const isOpenAIReasoningModel = (model: string) =>
+  /^(o\d|gpt-5)(?!.*-chat)/i.test(model.trim());
+
+const runOpenAI = async (
+  config: ProviderSettings,
+  prompt: string,
+  system: string | undefined,
+  maxTokens: number,
+  temperature: number,
+  imageBase64: string | undefined,
+  attempts: Attempt[]
+): Promise<RunResult> => {
+  const key = config.apiKey?.trim();
+  if (!key) throw new Error('No OpenAI API key saved. Add one under AI settings.');
+
+  const userContent: any = imageBase64
+    ? [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: imageBase64 } },
+      ]
+    : prompt;
+
+  const messages: any[] = [];
+  if (system) messages.push({ role: 'system', content: system });
+  messages.push({ role: 'user', content: userContent });
+
+  for (const model of modelChain('openai', config.selectedModel)) {
+    const reasoning = isOpenAIReasoningModel(model);
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages,
+        ...(reasoning
+          ? { max_completion_tokens: maxTokens + 6000, reasoning_effort: 'low' }
+          : { max_completion_tokens: maxTokens, temperature }),
+      }),
+    });
+
+    if (res.ok) {
+      const data: any = await res.json();
+      const choice = data.choices?.[0];
+      const text = withoutPrivateReasoning(choice?.message?.content || '');
+      if (text) return { text, model };
+      attempts.push({
+        provider: 'openai',
+        model,
+        status: 200,
+        detail:
+          choice?.message?.refusal ||
+          (choice?.finish_reason === 'length'
+            ? 'OpenAI used the whole token budget before writing any text.'
+            : 'OpenAI answered with an empty response.'),
+      });
+      continue;
+    }
+
+    const detail = await textOf(res);
+    attempts.push({ provider: 'openai', model, status: res.status, detail });
+    if (!modelMightBeTheProblem(res.status, detail)) break;
+  }
+
+  throw new Error('OpenAI could not produce text.');
 };
 
 const runCloudflare = async (
@@ -299,7 +396,7 @@ const runCloudflare = async (
       }
       try {
         const result: any = await env.AI.run(model, payload);
-        const text = (result?.response || '').trim();
+        const text = withoutPrivateReasoning(result?.response || '');
         if (text) return { text, model };
         attempts.push({
           provider: 'cloudflare',
@@ -326,7 +423,7 @@ const runCloudflare = async (
 
     if (res.ok) {
       const data: any = await res.json();
-      const text = (data?.result?.response || '').trim();
+      const text = withoutPrivateReasoning(data?.result?.response || '');
       if (text) return { text, model };
       attempts.push({
         provider: 'cloudflare',
@@ -347,6 +444,29 @@ const runCloudflare = async (
 
 /** Model lists, fetched here so the token never goes to the browser. */
 const listModels = async (provider: Provider, config: ProviderSettings) => {
+  if (provider === 'openai') {
+    // Without a key OpenAI lists nothing; offer the chain so the panel is not empty.
+    if (!config.apiKey?.trim()) {
+      return FALLBACK_MODELS.openai.map((id) => ({ id, name: id }));
+    }
+    const res = await fetch('https://api.openai.com/v1/models', {
+      headers: { Authorization: `Bearer ${config.apiKey.trim()}` },
+    });
+    if (!res.ok) throw new Error(await textOf(res));
+    const data: any = await res.json();
+    const writers = (data.data || [])
+      .map((m: any) => String(m.id))
+      .filter((id: string) => /^(gpt-|chatgpt-|o\d)/i.test(id))
+      // Speech, images, search, embeddings and dated snapshots are not writers.
+      .filter((id: string) => !/audio|realtime|tts|transcribe|image|search|embedding|instruct|codex|\d{4}-\d{2}-\d{2}/i.test(id));
+    const recommended = FALLBACK_MODELS.openai.filter((id) => writers.includes(id));
+    const rest = writers.filter((id: string) => !recommended.includes(id)).sort();
+    return [
+      ...recommended.map((id) => ({ id, name: `${id} · recomendado` })),
+      ...rest.map((id: string) => ({ id, name: id })),
+    ];
+  }
+
   if (provider === 'gemini') {
     if (!config.apiKey) return [];
     const res = await fetch(
@@ -373,11 +493,17 @@ const listModels = async (provider: Provider, config: ProviderSettings) => {
       name: m.name || m.id,
       free: m.pricing?.prompt === '0' && m.pricing?.completion === '0',
     }));
-    // Free first, but never hide the paid ones: the old code filtered them out
-    // entirely, so the saved default could not even be selected back.
-    return [...all.filter((m: any) => m.free), ...all.filter((m: any) => !m.free)].map(
-      ({ id, name, free }: any) => ({ id, name: free ? `${name} · free` : name })
+    // Keep every model selectable, with free options first and the requested
+    // DeepSeek/Qwen families easy to find even when the catalog is large.
+    const free = all.filter((m: any) => m.free);
+    const featured = all.filter((m: any) => !m.free && /^(deepseek|qwen)\//i.test(m.id));
+    const otherPaid = all.filter(
+      (m: any) => !m.free && !/^(deepseek|qwen)\//i.test(m.id)
     );
+    return [...free, ...featured, ...otherPaid].map(({ id, name, free }: any) => ({
+      id,
+      name: `${name} · ${free ? 'gratis' : 'de pago'}`,
+    }));
   }
 
   const accountId = config.accountId?.trim();
@@ -448,7 +574,93 @@ const runProvider = async (
   if (provider === 'openrouter') {
     return runOpenRouter(config, prompt, system, maxTokens, temperature, image, origin, attempts);
   }
+  if (provider === 'openai') {
+    return runOpenAI(config, prompt, system, maxTokens, temperature, image, attempts);
+  }
   return runCloudflare(env, config, prompt, system, maxTokens, temperature, attempts);
+};
+
+/**
+ * A 1000-word article in a fixed labelled format, then three adaptations of
+ * it, is beyond the small Workers AI models: an 8B model drifts out of the
+ * format often enough that the daily article fails more days than it lands.
+ * So unattended writing starts on the 70B model when the saved Cloudflare
+ * choice is a small one, and falls back to the small ones underneath it. The
+ * admin's own generator keeps exactly the model they picked.
+ */
+const STRONG_CLOUDFLARE_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const SMALL_MODEL = /(?:^|[-_/])(?:[1-9]|1[0-4])(?:\.\d)?b(?:[-_]|$)/i;
+
+const automationSettings = (settings: AISettings): AISettings => {
+  const cloudflare = (settings as any).cloudflare as ProviderSettings | undefined;
+  if (!cloudflare || !SMALL_MODEL.test(cloudflare.selectedModel || '')) return settings;
+  return { ...settings, cloudflare: { ...cloudflare, selectedModel: STRONG_CLOUDFLARE_MODEL } } as AISettings;
+};
+
+export interface AutomationGenerationResult {
+  text: string;
+  provider: Provider;
+  model: string;
+}
+
+/**
+ * Internal Worker entry point for scheduled copy. It shares the same saved
+ * provider settings, model fallbacks, quota handling, and reasoning cleanup as
+ * the authenticated AI endpoint without manufacturing an admin request.
+ */
+export const generateAutomationText = async (
+  env: Record<string, any>,
+  prompt: string,
+  maxTokens = 3200,
+  options: { system?: string; temperature?: number } = {}
+): Promise<AutomationGenerationResult> => {
+  const settings = automationSettings(await loadSettings(env));
+  const preferred: Provider = isProvider(settings.activeProvider) ? settings.activeProvider : 'openrouter';
+  const providers: Provider[] = [
+    preferred,
+    ...ALL_PROVIDERS.filter((provider) => provider !== preferred),
+  ].filter((provider) => providerIsUsable(provider, settings, env));
+
+  if (!providers.length) {
+    throw new Error('No AI provider is available. Configure ChatGPT (OpenAI), OpenRouter or Gemini, or use this Worker’s Workers AI binding.');
+  }
+
+  let origin = 'https://nahia.tours';
+  try {
+    if (typeof env.SITE_URL === 'string') origin = new URL(env.SITE_URL).origin;
+  } catch {
+    console.warn('[blog automation] Invalid SITE_URL; using the canonical site origin for OpenRouter.');
+  }
+
+  const attempts: Attempt[] = [];
+  const failures: string[] = [];
+  for (const provider of providers) {
+    try {
+      const result = await runProvider(
+        provider,
+        env,
+        settings,
+        prompt,
+        options.system ??
+          'Write polished, natural travel journalism. Keep all private reasoning, analysis, planning, and model commentary out of the response. Return only the requested finished copy.',
+        maxTokens,
+        options.temperature ?? 0.75,
+        undefined,
+        origin,
+        attempts
+      );
+      return { ...result, provider };
+    } catch (error) {
+      const attempt = [...attempts].reverse().find((item) => item.provider === provider);
+      failures.push(explain(
+        provider,
+        attempt?.status,
+        attempt?.detail || (error instanceof Error ? error.message : String(error))
+      ));
+    }
+  }
+
+  throw new Error(failures.join(' | ') || 'All configured AI providers failed to generate the article.');
 };
 
 export async function onRequest(context: { request: Request; env: Record<string, any> }) {
@@ -476,7 +688,8 @@ export async function onRequest(context: { request: Request; env: Record<string,
     // An override is accepted so the admin panel can test a key that has been
     // typed but not yet saved.
     const settings: AISettings = { ...saved, ...(body.settings || {}) };
-    const provider: Provider = (body.provider || settings.activeProvider || 'cloudflare') as Provider;
+    const requested = body.provider || settings.activeProvider;
+    const provider: Provider = isProvider(requested) ? requested : 'openrouter';
     const config: ProviderSettings = (settings as any)[provider] || {};
 
     if (body.action === 'models') {
@@ -497,7 +710,7 @@ export async function onRequest(context: { request: Request; env: Record<string,
         ok: true,
         activeProvider: provider,
         binding: Boolean(env.AI),
-        providers: (['cloudflare', 'gemini', 'openrouter'] as Provider[]).map((name) => ({
+        providers: ALL_PROVIDERS.map((name) => ({
           provider: name,
           usable: providerIsUsable(name, settings, env),
           hasKey: Boolean(((settings as any)[name] as ProviderSettings)?.apiKey?.trim()),
@@ -529,7 +742,7 @@ export async function onRequest(context: { request: Request; env: Record<string,
     //   the binding cannot see one, and quietly dropping the picture would be
     //   worse than saying so.
     const fallbackAllowed = body.allowFallback !== false;
-    const others = (['cloudflare', 'gemini', 'openrouter'] as Provider[]).filter(
+    const others = ALL_PROVIDERS.filter(
       (name) =>
         name !== provider &&
         providerIsUsable(name, settings, env) &&

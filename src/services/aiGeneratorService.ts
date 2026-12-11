@@ -1,6 +1,6 @@
 import { AISettings } from './aiSettingsService';
 import { ApiError, apiPost } from './apiClient';
-import { BlogLang, hashtagsFor, keywordsFor, seasonalNote, topicById } from '../lib/blogTopics';
+import { BlogLang, keywordsFor, seasonalNote, topicById } from '../lib/blogTopics';
 import { LANGUAGE_NAME, LANGUAGE_VOICE, templateById } from '../lib/blogTemplates';
 
 /**
@@ -30,6 +30,16 @@ export interface BlogGenerationParams {
   socialPlatforms: string[];
   /** Article shape, an id from lib/blogTemplates. */
   template?: string;
+  /** Editorial angle for the selected audience; not a claim about a nationality. */
+  audienceFocus?: string;
+  /** Operator-written labels for selected catalogue photos; visual cues only. */
+  imageDescriptions?: string[];
+  /** Existing article to use as the factual starting point when recreating. */
+  sourceArticle?: GeneratedArticle;
+  /** Specific editorial changes requested for a recreation. */
+  recreateInstruction?: string;
+  /** Selected contextual hashtags, without the leading #. */
+  hashtags?: string[];
   /** Short real guest reviews, quoted as social proof. Never invented. */
   reviews?: string[];
   /** Editions to write besides English. Defaults to Spanish, French and German. */
@@ -73,23 +83,20 @@ export interface GeneratedPost {
 }
 
 /**
- * About 1500 words.
- *
- * The old brief asked for "about 1500 characters — roughly 230 to 280 words"
- * and got exactly that: a thin two-paragraph post. A destination feature that
- * ranks and that somebody reads to the end is an order of magnitude longer,
- * so the target is stated in words, repeated, and backed by a section count —
- * models hold a length far better when they are told the shape as well.
+ * Article lengths are defined per template. Keeping each language edition
+ * focused reduces truncation and free-provider rate-limit failures.
  */
-const TARGET_WORDS = 1500;
 
-/** Enough headroom for 1500 words plus the title, caption, tags and Markdown. */
-const MAX_OUTPUT_TOKENS = 4000;
+/** Enough headroom for the longest template plus the article metadata. */
+const MAX_OUTPUT_TOKENS = 3200;
 
 const SYSTEM =
   'You are an award-winning travel writer and SEO editor for a Caribbean tour ' +
   'operator. You write long, specific, sensory destination features that read ' +
-  'like a magazine, not like a brochure. You follow output formats exactly.';
+  'like a magazine, not like a brochure. You follow output formats exactly. ' +
+  'Keep all private analysis, reasoning, planning, and model commentary out of ' +
+  'the response. Return only the finished requested copy. Write naturally and ' +
+  'idiomatically for the target culture; avoid literal translation and generic AI phrasing.';
 
 interface AiResponse {
   ok: boolean;
@@ -241,6 +248,11 @@ const parseArticle = (raw: string, fallbackTitle: string): GeneratedArticle => {
   };
 };
 
+const addSelectedHashtags = (article: GeneratedArticle, hashtags: string[] = []) => ({
+  ...article,
+  tags: [...new Set([...article.tags, ...hashtags.map((tag) => tag.replace(/^#/, '').toLowerCase())])],
+});
+
 const FORMAT = (imageCount: number) => `OUTPUT FORMAT — follow it exactly, no preamble, no sign-off:
 
 TITLE: <one line. Specific and inviting. Not a category label.>
@@ -262,25 +274,55 @@ image syntax.`
     : ''
 }`;
 
-const buildEnglishPrompt = (params: BlogGenerationParams, topicLabels: string[]) => {
+const modelGuidance = (settings: AISettings): string => {
+  const provider = settings.activeProvider;
+  const model = settings[provider].selectedModel.toLowerCase();
+  if (provider === 'openrouter' && model.includes('gemma')) {
+    return 'MODEL NOTE: Follow the requested article structure and output labels exactly. ' +
+      'Prefer concrete, verified detail to length; do not repeat the same advice in multiple sections.';
+  }
+  if (provider === 'openrouter' && /deepseek|qwen/.test(model)) {
+    return 'MODEL NOTE: Keep private reasoning private. Return only the finished article in the exact requested structure; ' +
+      'do not add analysis, a plan, or commentary.';
+  }
+  if (provider === 'openai') {
+    return 'MODEL NOTE: Write like a seasoned magazine travel writer: specific, warm, unhurried. ' +
+      'Follow the requested structure and output labels exactly and return only the finished article.';
+  }
+  if (provider === 'gemini') {
+    return 'MODEL NOTE: Treat the output format and section order as strict requirements. ' +
+      'Do not add preambles, explanations, or facts beyond the supplied material.';
+  }
+  if (provider === 'cloudflare') {
+    return 'MODEL NOTE: Use short, clear sections and preserve every required output label. ' +
+      'Prioritize accuracy and complete structure over extra length.';
+  }
+  return 'MODEL NOTE: Follow the structure and output labels exactly. Return only the finished article.';
+};
+
+const buildEnglishPrompt = (
+  params: BlogGenerationParams,
+  topicLabels: string[],
+  settings: AISettings
+) => {
   const brand = params.brandName?.trim() || 'our tour company';
   const template = templateById(params.template || 'guide');
+  const targetWords = template.targetWords;
   const keywords = keywordsFor(params.topics, 'en');
   const reviews = (params.reviews || []).filter(Boolean).slice(0, 3);
+  const sourceArticle = params.sourceArticle;
 
   return `Write a long-form travel feature in ENGLISH for ${brand}, a tour operator in
 Punta Cana, Dominican Republic.
 
-LENGTH — this is the requirement most often missed, so read it twice.
-About ${TARGET_WORDS} words in the BODY. Not 300. Not 600. Around ${TARGET_WORDS}.
-Build it as six to eight developed sections with "## " subheadings, each two or
-three real paragraphs long. If you find yourself finishing early, you have
-skipped the detail that makes the piece worth reading — go deeper instead of
-padding with adjectives.
+LENGTH — aim for about ${targetWords} words in the BODY. Follow the template's
+section count and write one or two developed paragraphs per section. Do not
+pad, repeat points, or sacrifice the requested structure to reach the target.
 
 THE SHAPE OF THIS PIECE — ${template.label.en}
 ${template.structure}
 Title: ${template.title}
+${modelGuidance(settings)}
 
 WHO YOU ARE WRITING FOR
 - Coming from: ${params.povOrigin || 'anywhere in the world'}
@@ -292,12 +334,22 @@ Write to that reader in the second person. Think about what this reader is
 trying to decide, what worries them (safety, value, getting there, the kids,
 the sun) and what they will want to tell their friends afterwards — and answer
 all three.
+${params.audienceFocus ? `EDITORIAL ANGLE FOR THIS AUDIENCE\n${params.audienceFocus}\nUse this as a writing lens, not as a claim about everyone from that place. Avoid stereotypes and explain local context naturally.\n` : ''}
+${params.imageDescriptions?.length ? `SELECTED PHOTO CONTEXT\nThese operator-provided labels describe selected catalogue images. Use them only to place the photos naturally; they do not prove tour inclusions or itinerary details.\n${params.imageDescriptions.map((description) => `- ${description}`).join('\n')}\n` : ''}
+${sourceArticle ? `EXISTING ARTICLE TO RECREATE\nUse this article as the factual and editorial starting point. Preserve accurate details, but rewrite it to fit the selected format and the specific instructions. Do not copy stale phrasing or add unsupported facts.\nTITLE: ${sourceArticle.title}\nCAPTION: ${sourceArticle.caption}\nPRELUDE: ${sourceArticle.prelude}\nBODY:\n${sourceArticle.body}\n` : ''}
+${params.recreateInstruction?.trim() ? `SPECIFIC RECREATION INSTRUCTIONS\n${params.recreateInstruction.trim()}\n` : ''}
 
 EXCURSIONS TO FEATURE
 ${params.selectedTours.length ? params.selectedTours.join('\n') : 'the best of Punta Cana and the Bávaro coast'}
 
 TOPICS TO LEAN INTO
 ${topicLabels.length ? topicLabels.join(', ') : 'whatever the notes below suggest'}
+
+SELECTED HASHTAGS
+${params.hashtags?.length ? params.hashtags.map((tag) => `#${tag}`).join(' ') : 'None selected'}
+These are optional editorial seasoning, not facts. If none are selected, do not
+invent hashtags or a seasoning list. Never put hashtag syntax in article prose;
+use a selected tag only when it fits the confirmed experience.
 
 SEARCH PHRASES — what travellers type. Use the first one in the title or the
 first subheading, and the others naturally in subheadings and text, never as a
@@ -335,21 +387,31 @@ HOW IT SHOULD READ
   fact is not in the notes, write around it.
 - Banned: "nestled", "hidden gem", "bucket list", "paradise found", "little
   slice of heaven", "unforgettable memories", "dive into", "look no further".
-- ${template.id === 'faq' ? 'The questions are the body; no separate FAQ.' : 'End with "## Good to know": three short questions a reader would ask, each answered in two sentences.'}
+- Keep to the exact section count in the template. Do not append a bonus FAQ or
+  "Good to know" section; close naturally within the final requested section.
 - Close with a warm, confident invitation to get in touch on WhatsApp. No hard sell.
 
 ${FORMAT(params.images.length)}`;
 };
 
-const buildEditionPrompt = (english: GeneratedArticle, lang: BlogLang, params: BlogGenerationParams) => {
+const buildEditionPrompt = (
+  english: GeneratedArticle,
+  lang: BlogLang,
+  params: BlogGenerationParams,
+  settings: AISettings
+) => {
   const keywords = keywordsFor(params.topics, lang);
+  const targetWords = templateById(params.template || 'guide').targetWords;
   return `Below is a finished English travel feature. Produce the ${LANGUAGE_NAME[lang]} edition of it.
 
 This is not a translation exercise. Rewrite it as a travel writer who writes in
 that language would have written it in the first place: ${LANGUAGE_VOICE[lang]}
-Keep the same structure, the same sections, the same facts and the same length
-— about ${TARGET_WORDS} words — and keep every [[IMAGE-n]] marker exactly where
-it is. Guest quotes stay as they are, in their original words.
+Use natural local phrasing, idioms, and cultural references appropriate to
+readers of that language; avoid literal translation and machine-like wording.
+Keep the same structure, section order and facts. Aim for about ${targetWords}
+words without padding. Keep every [[IMAGE-n]] marker exactly where it is.
+Guest quotes stay as they are, in their original words.
+${modelGuidance(settings)}
 
 Write the title and the subheadings for how people search in that language.${
     keywords.length ? ` Use these phrases where they fit naturally: ${keywords.join(' · ')}` : ''
@@ -374,30 +436,40 @@ const buildSocialPrompt = (
   hashtags: string[],
   brand: string
 ) =>
-  `Write the social media cut of this article for a Caribbean tour operator called ${brand}.
+  `Create one standalone content asset per selected channel for a Caribbean tour operator called ${brand}.
 
-One post per platform, in this exact format, nothing else:
+Use this exact format, nothing else:
 
-${platforms.map((p) => `[${p.toUpperCase()}]\n<the post>`).join('\n\n')}
+${platforms.map((p) =>
+    p === 'google-search'
+      ? '[GOOGLE-SEARCH]\nSEO title: <max 60 characters>\nMeta description: <max 155 characters>\nPrimary search phrase: <one phrase>\nRelated phrases: <up to 5 natural phrases>\nSearch snippet: <clear, factual, inviting answer>'
+      : `[${p.toUpperCase()}]\n<the post>`
+  ).join('\n\n')}
 
-Rules for every platform: the first line is the hook — a specific detail or a
+For every social platform, the first line is the hook — a specific detail or a
 question the reader cannot scroll past — and it must make sense on its own. No
 engagement bait ("tag a friend who…"), no invented facts, no prices unless the
 article gives them. Speak like a local who loves the place, not like an ad.
 
 Rules per platform:
 - instagram: 3 to 5 short lines, warm and visual, one emoji at most per line,
-  ends with a call to action. 8 to 12 hashtags on the final line.
+  ends with a call to action. Add up to 5 selected hashtags on the final line.
 - facebook: one paragraph of 60 to 90 words, conversational, ends with a
-  question. 3 to 5 hashtags on the final line.
-- tiktok: 2 punchy lines, present tense, 5 to 8 hashtags on the final line.
-- twitter: under 260 characters including the hashtags.
-- youtube: 2 sentences of description plus 5 hashtags.
-- linkedin: 70 words, professional, about the operation rather than the party.
+  question. Add up to 5 selected hashtags on the final line.
+- tiktok: 2 punchy lines, present tense, with up to 5 selected hashtags.
+- twitter: under 260 characters including any selected hashtags.
+- youtube: 2 sentences of description, with up to 5 selected hashtags.
+- linkedin: 70 words, professional, about the operation rather than the party;
+  include hashtags only when selected.
+- google-search: Write a Google-ready search result package, not a social post.
+  Keep the title and description within the character limits above, answer the
+  traveller's intent, use natural language, and make no unsupported claims.
+  Do not promise rankings or stuff keywords.
 
-Write each post in the same language as the article. Draw hashtags from this
-list where they fit, and add others that genuinely match:
-${hashtags.map((h) => `#${h}`).join(' ')}
+Write each post in the same language as the article. Use only hashtags from the
+operator's selection below, choosing at most 5 that fit each post. Never invent
+or add generic hashtags. If the selection is empty, do not include hashtags.
+${hashtags.length ? hashtags.map((h) => `#${h}`).join(' ') : 'No hashtags selected'}
 
 --- ARTICLE ---
 ${article.title}
@@ -408,15 +480,35 @@ ${article.prelude}
 ${article.body.slice(0, 2500)}
 --- END ---`;
 
-const parseSocial = (raw: string, platforms: string[]): SocialCut[] => {
+const parseSocial = (raw: string, platforms: string[], selectedHashtags: string[]): SocialCut[] => {
   const cuts: SocialCut[] = [];
+  const allowed = new Map(
+    selectedHashtags.map((tag) => [tag.replace(/^#/, '').toLowerCase(), tag.replace(/^#/, '')])
+  );
 
   for (const platform of platforms) {
-    const re = new RegExp(`\\[${platform}\\]\\s*([\\s\\S]*?)(?=\\n\\s*\\[[a-z]+\\]|$)`, 'i');
-    const text = re.exec(raw)?.[1]?.trim();
-    if (!text) continue;
-    const hashtags = [...text.matchAll(/#([\p{L}\p{N}_]+)/gu)].map((m) => m[1]);
-    cuts.push({ platform, text, hashtags: [...new Set(hashtags)] });
+    const re = new RegExp(`\\[${platform}\\]\\s*([\\s\\S]*?)(?=\\n\\s*\\[[a-z-]+\\]|$)`, 'i');
+    const rawText = re.exec(raw)?.[1]?.trim();
+    if (!rawText) continue;
+    const used = new Set<string>();
+    let hashtagCount = 0;
+    const text = rawText
+      .replace(/#([\p{L}\p{N}_]+)/gu, (_match, tag: string) => {
+        const key = tag.toLowerCase();
+        if (!allowed.has(key) || used.has(key) || hashtagCount >= 5) return '';
+        used.add(key);
+        hashtagCount += 1;
+        return `#${allowed.get(key)}`;
+      })
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/ *\n */g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    const hashtags = [...used].flatMap((tag) => {
+      const selected = allowed.get(tag);
+      return selected ? [selected] : [];
+    });
+    cuts.push({ platform, text, hashtags });
   }
 
   return cuts;
@@ -453,7 +545,7 @@ export const generateBlogPost = async (
   const topicLabels = params.topics.map((id) => topicById(id)?.label.en || id);
 
   const english = await callAi({
-    prompt: buildEnglishPrompt(params, topicLabels),
+    prompt: buildEnglishPrompt(params, topicLabels, settings),
     system: SYSTEM,
     maxTokens: MAX_OUTPUT_TOKENS,
     temperature: 0.85,
@@ -461,7 +553,10 @@ export const generateBlogPost = async (
     settings,
   });
 
-  const en = parseArticle(english.text, `A day out from ${brand}`);
+  const en = addSelectedHashtags(
+    parseArticle(english.text, `A day out from ${brand}`),
+    params.hashtags
+  );
   en.body = applyImagePlacement(en.body, params.images);
 
   // Each edition is written from the finished English piece, so all four carry
@@ -475,13 +570,13 @@ export const generateBlogPost = async (
     params.onProgress?.(lang);
     try {
       const edition = await callAi({
-        prompt: buildEditionPrompt(en, lang, params),
+        prompt: buildEditionPrompt(en, lang, params, settings),
         system: SYSTEM,
         maxTokens: MAX_OUTPUT_TOKENS,
         temperature: 0.8,
         settings,
       });
-      const article = parseArticle(edition.text, en.title);
+      const article = addSelectedHashtags(parseArticle(edition.text, en.title), params.hashtags);
       article.body = applyImagePlacement(article.body, params.images);
       editions[lang] = article;
     } catch {
@@ -500,13 +595,18 @@ export const generateBlogPost = async (
   if (params.socialPlatforms.length > 0) {
     try {
       const cut = await callAi({
-        prompt: buildSocialPrompt(en, params.socialPlatforms, hashtagsFor(params.topics, 'en'), brand),
+        prompt: buildSocialPrompt(
+          en,
+          params.socialPlatforms,
+          params.hashtags ?? [],
+          brand
+        ),
         system: SYSTEM,
         maxTokens: 1500,
         temperature: 0.9,
         settings,
       });
-      social = parseSocial(cut.text, params.socialPlatforms);
+      social = parseSocial(cut.text, params.socialPlatforms, params.hashtags ?? []);
     } catch {
       social = [];
     }
@@ -543,7 +643,7 @@ export const probeProvider = async (
 
 /** One provider, and whether this deployment could actually call it. */
 export interface ProviderStatus {
-  provider: 'cloudflare' | 'gemini' | 'openrouter';
+  provider: 'cloudflare' | 'gemini' | 'openrouter' | 'openai';
   usable: boolean;
   hasKey: boolean;
   model: string;

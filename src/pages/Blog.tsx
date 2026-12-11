@@ -1,9 +1,9 @@
 import React, { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { localeText } from '../lib/localeText';
 import { FormattedMessage } from 'react-intl';
-import { MdTour, MdEvent, MdExpandMore, MdSearch, MdClose, MdTag, MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
+import { MdTour, MdEvent, MdExpandMore, MdSearch, MdClose, MdTag, MdUnfoldMore, MdUnfoldLess, MdGroups } from 'react-icons/md';
 import { useBrand } from '../contexts/BrandContext';
 import PageHeader from '../components/layout/PageHeader';
 import { Toucan, PalmFrond } from '../components/ui/Illustrations';
@@ -12,6 +12,7 @@ import { useBlog } from '../contexts/BlogContext';
 import { generateBlogPageMeta, generateBlogListStructuredData } from '../utils/seoHelpers';
 import ArticleBody from '../components/ui/ArticleBody';
 import type { BlogArticle } from '../services/blogService';
+import { getServiceSlug, getTours, Tour } from '../services/toursService';
 import {
   buildSearchIndex,
   completeWord,
@@ -41,7 +42,8 @@ const byDate = (articles: BlogArticle[], direction: 1 | -1) =>
     .map(({ article }) => article);
 
 const formatDate = (date: string, locale: string) => {
-  const parsed = new Date(`${date}T12:00:00`);
+  // A plain day is read at noon so no timezone moves it; a full timestamp as is.
+  const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00` : date);
   if (Number.isNaN(parsed.getTime())) return date;
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(parsed);
@@ -75,11 +77,62 @@ const Blog = () => {
   const { brandSettings } = useBrand();
   const { blogArticles, loading, error } = useBlog();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [tourCatalog, setTourCatalog] = useState<Tour[]>([]);
 
   const all = useMemo(
     () => (blogArticles[getContentLocale(locale)] ?? []).filter((a) => a.visible !== false),
     [blogArticles, locale]
   );
+
+  useEffect(() => {
+    let active = true;
+    getTours(getContentLocale(locale))
+      .then((tours) => {
+        if (active) setTourCatalog(tours);
+      })
+      .catch((loadError) => {
+        console.error('[Blog] Could not load related tours:', loadError);
+        if (active) setTourCatalog([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
+
+  const relatedToursFor = (article: BlogArticle): Tour[] => {
+    if (article.relatedTourIds.length > 0) {
+      const byId = new Set(article.relatedTourIds);
+      const matches = tourCatalog.filter((tour) => byId.has(tour.id));
+      if (matches.length > 0) return matches;
+    }
+
+    const legacyNames = (article.tour || '')
+      .split(',')
+      .map((name) => normalizeText(name))
+      .filter(Boolean);
+    return legacyNames.length
+      ? tourCatalog.filter((tour) => legacyNames.includes(normalizeText(tour.title)))
+      : [];
+  };
+
+  const relatedToursHeading = localeText(locale, {
+    en: 'Make this day yours',
+    es: 'Vive esta experiencia',
+    fr: 'Vivez cette expérience',
+    de: 'Erlebe diesen Ausflug',
+  });
+  const tourPageLinkLabel = localeText(locale, {
+    en: 'See tour details & book',
+    es: 'Ver detalles y reservar',
+    fr: 'Voir les détails et réserver',
+    de: 'Details ansehen & buchen',
+  });
+  const perPersonLabel = localeText(locale, {
+    en: 'per person',
+    es: 'por persona',
+    fr: 'par personne',
+    de: 'pro Person',
+  });
   // ── State, mirrored in the URL so a filtered view can be shared ──────────
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
 
@@ -377,6 +430,19 @@ const Blog = () => {
     tourHint: localeText(locale, { en: 'excursion', es: 'excursión', de: 'Ausflug', fr: 'excursion' }),
     wordHint: localeText(locale, { en: 'search', es: 'buscar', de: 'suchen', fr: 'chercher' }),
     storyHint: localeText(locale, { en: 'story', es: 'historia', de: 'Geschichte', fr: 'récit' }),
+    travelerStory: localeText(locale, { en: 'Traveller’s story', es: 'Historia de viajeros', de: 'Reisegeschichte', fr: 'Récit de voyageurs' }),
+    guestStory: localeText(locale, {
+      en: 'Written from a real guest’s own account of their day, shared with their permission and expanded into an article with AI help. Only their first name and initial are shown. Prices, times and what is included are on the excursion page.',
+      es: 'Escrito a partir del relato real de un huésped sobre su día, compartido con su permiso y ampliado en artículo con ayuda de IA. Solo se muestra su nombre y la inicial. Precios, horarios y lo que incluye están en la página de la excursión.',
+      de: 'Nach dem echten Bericht eines Gastes über seinen Tag geschrieben, mit seiner Erlaubnis geteilt und mit KI-Hilfe zu einem Artikel ausgebaut. Nur Vorname und Initiale werden gezeigt. Preise, Zeiten und Leistungen stehen auf der Ausflugsseite.',
+      fr: 'Écrit à partir du vrai récit d’un client sur sa journée, partagé avec son accord et développé en article avec l’aide de l’IA. Seuls son prénom et son initiale sont affichés. Prix, horaires et prestations figurent sur la page de l’excursion.',
+    }),
+    composite: localeText(locale, {
+      en: 'A traveller’s story: the people in it are composites, inspired by the kinds of guests who take this excursion — not a review by a real customer. Prices, times and what is included are on the excursion page.',
+      es: 'Historia de viajeros: sus protagonistas son personajes compuestos, inspirados en el tipo de huéspedes que hacen esta excursión, no la reseña de un cliente real. Precios, horarios y lo que incluye están en la página de la excursión.',
+      de: 'Eine Reisegeschichte: Die Personen darin sind fiktive Zusammenstellungen, inspiriert von Gästen, die diesen Ausflug machen – keine Bewertung echter Kunden. Preise, Zeiten und Leistungen stehen auf der Seite des Ausflugs.',
+      fr: 'Récit de voyageurs : ses personnages sont des portraits composites, inspirés des voyageurs qui font cette excursion, et non l’avis d’un vrai client. Prix, horaires et prestations figurent sur la page de l’excursion.',
+    }),
     loading: localeText(locale, { en: 'Loading stories…', es: 'Cargando historias…', de: 'Geschichten werden geladen…', fr: 'Chargement des récits…' }),
   };
 
@@ -620,6 +686,7 @@ const Blog = () => {
               <ol className="mt-4 space-y-3">
                 {results.map((article, position) => {
                   const open = isOpen(article.slug, position);
+                  const relatedTours = relatedToursFor(article);
                   const hit = hitBySlug.get(article.slug);
                   const matched = hit?.matched ?? [];
                   const panelId = `story-${article.slug}`;
@@ -651,6 +718,13 @@ const Blog = () => {
                                 <span className="inline-flex items-center gap-1">
                                   <MdEvent className="h-3.5 w-3.5 text-lagoon-dark" />
                                   <time dateTime={article.date}>{formatDate(article.date, locale)}</time>
+                                </span>
+                              )}
+                              {article.story && (
+                                <span className="inline-flex min-w-0 items-center gap-1" title={t.travelerStory}>
+                                  <MdGroups className="h-3.5 w-3.5 shrink-0 text-lagoon-dark" aria-hidden />
+                                  <span className="sr-only">{t.travelerStory}: </span>
+                                  <span className="truncate">{article.story.travelers}</span>
                                 </span>
                               )}
                             </span>
@@ -706,6 +780,13 @@ const Blog = () => {
                               ))}
                             </div>
                           )}
+                          {article.story && (
+                            <p className="mb-5 rounded-2xl bg-lagoon/10 px-4 py-3 text-xs leading-relaxed text-ink-soft">
+                              <strong className="text-ink">{article.story.travelers}</strong>
+                              <br />
+                              {article.story.kind === 'guest-story' ? t.guestStory : t.composite}
+                            </p>
+                          )}
                           <div className="prose prose-slate max-w-none font-body">
                             <ArticleBody
                               caption={article.caption}
@@ -715,6 +796,54 @@ const Blog = () => {
                               title={article.title}
                             />
                           </div>
+                          {relatedTours.length > 0 && (
+                            <section className="mt-8 border-t-2 border-dashed border-ink/20 pt-6" aria-label={relatedToursHeading}>
+                              <h3 className="mb-4 font-display text-xl font-extrabold text-ink sm:text-2xl">
+                                {relatedToursHeading}
+                              </h3>
+                              <div className="grid gap-4 lg:grid-cols-2">
+                                {relatedTours.map((tour) => {
+                                  const photos = [...new Set([tour.image, ...tour.details.images].filter(Boolean))].slice(0, 3);
+                                  const price = tour.pricingOptions[0]?.price || tour.price;
+                                  return (
+                                    <article key={tour.id} className="overflow-hidden rounded-2xl border border-ink/15 bg-white shadow-sm">
+                                      <div className="grid grid-cols-3 gap-1">
+                                        {photos.map((photo, index) => (
+                                          <img
+                                            key={photo}
+                                            src={photo}
+                                            alt={`${tour.title} · ${index + 1}`}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className={`h-28 w-full object-cover sm:h-36 ${index === 0 ? 'col-span-2 row-span-2 h-full min-h-56 sm:min-h-72' : ''}`}
+                                          />
+                                        ))}
+                                      </div>
+                                      <div className="p-4 sm:p-5">
+                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                          <h4 className="font-display text-lg font-extrabold text-ink">{tour.title}</h4>
+                                          {price && (
+                                            <p className="shrink-0 rounded-full bg-mango-light px-3 py-1 text-sm font-extrabold text-ink">
+                                              {price} <span className="font-semibold">{perPersonLabel}</span>
+                                            </p>
+                                          )}
+                                        </div>
+                                        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                                          {tour.details.description || tour.description}
+                                        </p>
+                                        <Link
+                                          to={`/details/tours/${getServiceSlug(tour)}`}
+                                          className="mt-4 inline-flex rounded-full border-2 border-ink bg-ink px-4 py-2 text-sm font-extrabold text-paper transition hover:bg-lagoon-dark"
+                                        >
+                                          {tourPageLinkLabel}
+                                        </Link>
+                                      </div>
+                                    </article>
+                                  );
+                                })}
+                              </div>
+                            </section>
+                          )}
                           <div className="mt-6 flex justify-end">
                             <button
                               type="button"

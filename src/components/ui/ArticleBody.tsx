@@ -1,5 +1,6 @@
 import React from 'react';
 import MarkdownRenderer from './MarkdownRenderer';
+import { isVideoUrl, videoPoster } from '../../../shared/guestReview';
 
 interface ArticleBodyProps {
   caption?: string;
@@ -70,13 +71,25 @@ const ArticleBody: React.FC<ArticleBodyProps> = ({
     if (!src) return null;
     return (
       <figure key={key} className="my-8 -mx-1 sm:mx-0">
-        <img
-          src={src}
-          alt={title ? `${title} — ${index + 1}` : ''}
-          loading="lazy"
-          decoding="async"
-          className="w-full rounded-2xl border border-ink/10 object-cover shadow-ink-sm"
-        />
+        {isVideoUrl(src) ? (
+          // A guest's clip: nothing is fetched until they press play.
+          <video
+            src={src}
+            poster={videoPoster(src)}
+            controls
+            playsInline
+            preload="none"
+            className="w-full rounded-2xl border border-ink/10 bg-ink/5 shadow-ink-sm"
+          />
+        ) : (
+          <img
+            src={src}
+            alt={title ? `${title} — ${index + 1}` : ''}
+            loading="lazy"
+            decoding="async"
+            className="w-full rounded-2xl border border-ink/10 object-cover shadow-ink-sm"
+          />
+        )}
       </figure>
     );
   };

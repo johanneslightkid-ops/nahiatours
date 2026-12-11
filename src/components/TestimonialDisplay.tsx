@@ -1,135 +1,157 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { FaStar } from 'react-icons/fa';
-import TestimonialForm from './TestimonialForm';
-import { getPublishedTestimonials, submitTestimonial, TestimonialRecord } from '../services/testimonialService';
+import { FaBriefcase, FaCamera, FaFeatherAlt, FaMicrophone, FaStar } from 'react-icons/fa';
+import { getPublishedTestimonials, TestimonialRecord } from '../services/testimonialService';
+import { reviewCopy } from './review/reviewCopy';
+
+/**
+ * The guest reviews on the home page, and the way in to leaving one.
+ *
+ * Leaving a review used to be a bare form: name, email, a box to type in.
+ * It is a short guided wizard now (review/GuestReviewWizard.tsx) — talk instead
+ * of typing, a selfie for the card, and an AI-tidied review in the style the
+ * guest picks. The wizard is loaded only when someone opens it, so the home
+ * page pays nothing for it.
+ */
+const GuestReviewWizard = lazy(() => import('./review/GuestReviewWizard'));
 
 interface TestimonialDisplayProps {
   locale: string;
 }
 
-const TestimonialDisplay: React.FC<TestimonialDisplayProps> = ({ locale }) => {
-  const [testimonials, setTestimonials] = useState<TestimonialRecord[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  /** What to tell the visitor after they send one: kept, or not kept. */
-  const [notice, setNotice] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null);
+const SUBTITLE: Record<string, string> = {
+  en: 'Join travellers who came home with brighter stories from the Caribbean',
+  es: 'Únete a los viajeros que volvieron a casa con historias más brillantes del Caribe',
+  fr: 'Rejoignez les voyageurs rentrés avec des souvenirs plus lumineux des Caraïbes',
+  de: 'Wie die Reisenden, die mit leuchtenderen Geschichten aus der Karibik heimkamen',
+};
 
-  useEffect(() => {
-    const loadTestimonials = async () => {
-      const remoteTestimonials = await getPublishedTestimonials();
-      setTestimonials(remoteTestimonials);
-    };
-    loadTestimonials();
+const formatDate = (value: string, locale: string) => {
+  const date = new Date(`${value.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString(locale, { year: 'numeric', month: 'long' });
+};
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
+
+const TestimonialDisplay: React.FC<TestimonialDisplayProps> = ({ locale }) => {
+  const t = reviewCopy(locale);
+  const [testimonials, setTestimonials] = useState<TestimonialRecord[]>([]);
+  const [open, setOpen] = useState(false);
+
+  const load = useCallback(async () => {
+    setTestimonials(await getPublishedTestimonials());
   }, []);
 
-  /**
-   * Send the review, THEN show it.
-   *
-   * The old order was the other way round: the review went into React state
-   * first, so it appeared immediately, and the save that followed was allowed
-   * to fail in silence. It always did fail — the write it used is admin-only
-   * and a visitor has no password — so every review anyone ever left lasted
-   * until the next page load and was never stored. Nothing goes on screen now
-   * until the server has said it kept it.
-   */
-  const handleTestimonialSubmit = async (
-    name: string,
-    email: string,
-    review: string,
-    profileImage?: string
-  ) => {
-    setIsSubmitting(true);
-    setNotice(null);
-    try {
-      const { testimonial, pending } = await submitTestimonial({
-        name,
-        email,
-        review,
-        rating: 5,
-        profileImage,
-      });
-      // A pending review is not shown here — it is not published yet, and
-      // showing it to its author would suggest it is.
-      if (!pending) setTestimonials([testimonial, ...testimonials]);
-      setNotice({
-        tone: 'ok',
-        text: pending
-          ? '¡Gracias! Tu reseña quedó guardada y aparecerá en cuanto la revisemos.'
-          : '¡Gracias! Tu reseña ya está publicada.',
-      });
-    } catch (error) {
-      setNotice({
-        tone: 'bad',
-        text: `No se pudo guardar tu reseña: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // A link to /#review (from a follow-up message, a QR code at the pickup
+  // point) opens the wizard straight away.
+  useEffect(() => {
+    if (typeof window !== 'undefined' && /^#(review|leave-review|reseña)$/i.test(window.location.hash)) setOpen(true);
+  }, []);
 
   return (
-    <section className="home-section bay-section px-4 py-20 md:px-8">
+    <section id="reviews" className="home-section bay-section px-4 py-20 md:px-8">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-bold text-ink mb-4">
             <FormattedMessage id="testimonials.title" />
           </h2>
-          <p className="text-lg text-ink-soft">
-            Join travelers who came home with brighter stories from the Caribbean
-          </p>
+          <p className="text-lg text-ink-soft">{SUBTITLE[locale] ?? SUBTITLE.en}</p>
         </div>
 
-        {/* Form */}
-        <div className="mb-16">
-          {notice && (
-            <p
-              className={`mx-auto mb-5 max-w-2xl rounded-2xl border px-5 py-4 text-center text-sm font-semibold ${
-                notice.tone === 'ok'
-                  ? 'border-jungle/40 bg-jungle/10 text-jungle-dark'
-                  : 'border-hibiscus/40 bg-hibiscus/10 text-hibiscus-dark'
-              }`}
-              role="status"
+        {/* The way in: one big button, and what it will ask of them. */}
+        <div className="mx-auto mb-16 max-w-3xl rounded-[32px] border border-ink/15 bg-paper p-6 shadow-sm sm:p-8">
+          <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label={t.open}
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-jungle text-paper transition-transform hover:bg-jungle-dark active:scale-95"
             >
-              {notice.text}
-            </p>
-          )}
-          <TestimonialForm onSubmit={handleTestimonialSubmit} isLoading={isSubmitting} />
+              <FaMicrophone className="h-9 w-9" />
+            </button>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-2xl font-extrabold text-ink">{t.ctaTitle}</h3>
+              <p className="mt-2 text-ink-soft">{t.ctaText}</p>
+              <ul className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
+                {t.ctaPoints.map((point, index) => {
+                  const Icon = [FaMicrophone, FaFeatherAlt, FaCamera][index] ?? FaBriefcase;
+                  return (
+                    <li key={point} className="inline-flex items-center gap-1.5 rounded-full bg-lagoon/10 px-3 py-1 text-xs font-bold text-ink-soft">
+                      <Icon className="h-3 w-3" aria-hidden="true" />
+                      {point}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-lg font-bold text-paper transition-transform hover:bg-ink-soft active:scale-95"
+          >
+            {t.open}
+          </button>
         </div>
 
-        {/* Testimonials Grid */}
         {testimonials.length > 0 ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {testimonials.map((testimonial) => (
-              <div
+              <figure
                 key={testimonial.id}
-                className="group rounded-[28px] border border-ink/15 bg-paper p-7 shadow-ink-sm transition-all hover:-translate-y-2 hover: shadow-ink-sm"
+                className="group flex flex-col rounded-[28px] border border-ink/15 bg-paper p-7 shadow-ink-sm transition-transform hover:-translate-y-2"
               >
-                {/* Rating */}
-                <div className="flex gap-1 mb-4">
+                <div className="flex gap-1 mb-4" aria-label={`${testimonial.rating}/5`}>
                   {[...Array(5)].map((_, idx) => (
                     <FaStar
                       key={idx}
-                      className={`text-lg ${
-                        idx < testimonial.rating ? 'text-mango' : 'text-ink/25'
-                      }`}
+                      className={`text-lg ${idx < testimonial.rating ? 'text-mango' : 'text-ink/25'}`}
                     />
                   ))}
                 </div>
 
-                {/* Review */}
-                <p className="text-ink-soft mb-4 leading-relaxed italic">
-                  "{testimonial.review}"
-                </p>
+                <blockquote className="mb-5 flex-1 whitespace-pre-line text-ink-soft leading-relaxed italic">
+                  “{testimonial.review}”
+                </blockquote>
 
-                {/* Author */}
-                <div className="border-t-2 border-ink/20 pt-4">
-                  <p className="font-bold text-ink">{testimonial.name}</p>
-                  <p className="text-sm text-ink-light">{testimonial.createdAt}</p>
-                </div>
-              </div>
+                <figcaption className="flex items-center gap-3 border-t-2 border-ink/20 pt-4">
+                  {testimonial.profileImage ? (
+                    <img
+                      src={testimonial.profileImage}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width={56}
+                      height={56}
+                      className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-mango/60"
+                    />
+                  ) : (
+                    <span
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-lagoon/15 font-display text-lg font-extrabold text-ink-soft"
+                      aria-hidden="true"
+                    >
+                      {initials(testimonial.name)}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-ink">{testimonial.name}</p>
+                    <p className="truncate text-sm text-ink-light">
+                      {[testimonial.tourTitle, formatDate(testimonial.createdAt, locale)].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                </figcaption>
+              </figure>
             ))}
           </div>
         ) : (
@@ -140,6 +162,18 @@ const TestimonialDisplay: React.FC<TestimonialDisplayProps> = ({ locale }) => {
           </div>
         )}
       </div>
+
+      {open && (
+        <Suspense fallback={null}>
+          <GuestReviewWizard
+            locale={locale}
+            onClose={() => setOpen(false)}
+            onSubmitted={(pending) => {
+              if (!pending) void load();
+            }}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

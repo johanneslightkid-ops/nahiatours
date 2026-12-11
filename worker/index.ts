@@ -45,6 +45,10 @@ import { onRequest as handleNotifyConfig } from '../functions/api/notify-config'
 import { onRequest as handlePayAttempt, sweepOverdue } from '../functions/api/pay-attempt';
 import { onRequest as handleActivity } from '../functions/api/activity';
 import { onRequest as handleSendSummary } from '../functions/api/send-summary';
+import { onRequest as handleBlogAutomation } from '../functions/api/blog-automation';
+import { onRequest as handleReview } from '../functions/api/review';
+import { runScheduledBlogAutomation } from './blogAutomation';
+import { runScheduledReviewArticles } from './reviewArticles';
 import { canonicalRedirect, withPreviewHeaders } from '../shared/canonical';
 import { robotsResponse, sitemapResponse, withPageSeo } from '../shared/seo';
 
@@ -74,10 +78,12 @@ const ROUTES: Record<string, RouteHandler> = {
   // A visitor leaving a review. The generic writer is admin-only and must
   // stay that way, so this does one thing and appends unapproved.
   '/api/testimonials': handleTestimonials,
+  '/api/review': handleReview,
   '/api/admin-auth': handleAdminAuth,
   // One endpoint for Gemini, OpenRouter and Workers AI. `/api/cf-ai` stays
   // routed below so an older client build keeps working after a deploy.
   '/api/ai': handleAi,
+  '/api/blog-automation': handleBlogAutomation,
   // Dictation from a phone: recorded audio to Whisper on Workers AI.
   '/api/transcribe': handleTranscribe,
   '/api/admin-password': handleAdminPassword,
@@ -168,8 +174,24 @@ export default {
     return withPreviewHeaders(response, url.hostname, env);
   },
 
-  /** For a `[triggers] crons` entry, should one ever be added to wrangler.toml. */
-  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(sweepOverdue(env));
+  /**
+   * The hourly cron in wrangler.toml. It only looks: whether an article is
+   * due is decided by the schedule the admin saved under Blog → Automation,
+   * so a tick with nothing due costs one KV read. Overdue payment attempts
+   * are swept on the same tick.
+   */
+  async scheduled(event: { scheduledTime?: number }, env: Env, ctx: ExecutionContext): Promise<void> {
+    const now = event.scheduledTime ?? Date.now();
+    ctx.waitUntil(sweepOverdue(env).catch((error) => console.warn('[sweep]', error)));
+    // Two independent jobs on one tick, one after the other — both append to
+    // the blog lists, and two writers at once would lose an article. A failed
+    // daily story must not hold back a guest's article, nor the other way round.
+    for (const job of [runScheduledBlogAutomation, runScheduledReviewArticles]) {
+      try {
+        await job(env, now);
+      } catch (error) {
+        console.error('[scheduled]', error);
+      }
+    }
   },
 };

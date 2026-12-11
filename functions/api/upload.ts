@@ -1,6 +1,56 @@
 import { verifyAdminRequest } from '../../shared/adminAuth';
 
 /**
+ * A signed upload of one file into `folder`, on the server's own Cloudinary
+ * credentials. Shared with the guest review (functions/api/review.ts), which
+ * decides what a guest may send before it calls this.
+ */
+export const uploadToCloudinary = async (
+  env: Record<string, any>,
+  file: File,
+  folder: string,
+  extra: Record<string, string> = {}
+): Promise<{ secure_url: string; resource_type: string; public_id?: string }> => {
+  const cloudName = env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = env.CLOUDINARY_API_KEY;
+  const apiSecret = env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) throw new Error('Cloudinary credentials not configured on server');
+
+  const timestamp = Math.round(Date.now() / 1000);
+  // Every parameter except the file, the key and the resource type is signed:
+  // sorted, joined with &, followed by the secret, SHA-1.
+  const params: Record<string, string> = { ...extra, folder, timestamp: String(timestamp) };
+  const signatureString =
+    Object.keys(params)
+      .sort()
+      .map((key) => `${key}=${params[key]}`)
+      .join('&') + apiSecret;
+  const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(signatureString));
+  const signature = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  const form = new FormData();
+  form.set('file', file);
+  for (const [key, value] of Object.entries(params)) form.set(key, value);
+  form.set('api_key', apiKey);
+  form.set('signature', signature);
+
+  // Cloudinary uses a distinct endpoint for videos.
+  const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`, {
+    method: 'POST',
+    body: form,
+  });
+  const result: any = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result?.error?.message || `Cloudinary upload failed (HTTP ${response.status})`);
+  }
+  if (!result.secure_url) throw new Error('Cloudinary returned no URL');
+  return { secure_url: result.secure_url, resource_type: result.resource_type || resourceType, public_id: result.public_id };
+};
+
+/**
  * Cloudflare Function that proxies image and video uploads to Cloudinary.
  * Uses the server-side API key and secret set in the Cloudflare Pages
  * environment variables (not exposed to the browser).

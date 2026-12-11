@@ -1,5 +1,6 @@
 import { verifyAdminRequest } from '../../shared/adminAuth';
 import { isProtectedResource } from '../../shared/paymentConfig';
+import { PUBLIC_REVIEW_FIELDS } from '../../shared/guestReview';
 
 const RESOURCE_WITH_LOCALE = new Set([
   'blog',
@@ -111,7 +112,46 @@ const buildResourceKey = (resource: string, locale?: string) => {
  * admin session and taught operators to ignore the console, which is where the
  * real failures are printed.
  */
-const EMPTY_WHEN_UNSET = new Set(['social-api-settings', 'ai-settings', 'payment-config-public']);
+const EMPTY_WHEN_UNSET = new Set(['social-api-settings', 'ai-settings', 'payment-config-public', 'image-catalog']);
+
+/**
+ * Records that hold credentials: provider API keys, account ids, social
+ * tokens. They used to be served to anyone who asked, which put every saved
+ * key one unauthenticated GET away from the internet. Now only a request that
+ * carries the admin password gets the values; everybody else gets the same
+ * shape with every secret blanked, so nothing that reads the structure breaks.
+ */
+const SECRET_RESOURCES = new Set(['ai-settings', 'social-api-settings']);
+const SECRET_FIELD = /key|token|secret|password|accountid/i;
+
+/** Published reviews only, each cut down to what a visitor may see. */
+const publicTestimonials = (data: unknown): { testimonials: Record<string, unknown>[] } => {
+  const record = (data as { record?: unknown })?.record ?? data;
+  const list = Array.isArray(record)
+    ? record
+    : Array.isArray((record as { testimonials?: unknown })?.testimonials)
+      ? ((record as { testimonials: unknown[] }).testimonials)
+      : [];
+  return {
+    testimonials: list
+      .filter((entry): entry is Record<string, unknown> => !!entry && typeof entry === 'object')
+      .filter((entry) => entry.approved !== false)
+      .map((entry) =>
+        Object.fromEntries(PUBLIC_REVIEW_FIELDS.filter((field) => entry[field] !== undefined).map((field) => [field, entry[field]]))
+      ),
+  };
+};
+
+const redactSecrets = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(redactSecrets);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).map(([field, inner]) => [
+      field,
+      SECRET_FIELD.test(field) && typeof inner === 'string' ? '' : redactSecrets(inner),
+    ])
+  );
+};
 
 /** Content that is better read in English than not at all. */
 const FALLBACK_TO_ENGLISH = new Set([
@@ -334,6 +374,34 @@ export async function onRequest(context: { request: Request; env: Record<string,
         }
         return createErrorResponse(`Data for resource '${resource}' not found.`, 404);
       }
+      if (key === 'testimonials') {
+        // Reviews carry what a guest gave the team, not the world: their
+        // email, what they said before it was tidied up, the photos they did
+        // not agree to show. A visitor gets the published reviews and their
+        // public fields; the admin gets everything, uncached.
+        const auth = await verifyAdminRequest(env, request);
+        return new Response(JSON.stringify(auth.ok ? data : publicTestimonials(data)), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': auth.ok ? 'private, no-store' : 'public, max-age=60',
+            Vary: 'X-Admin-Password',
+            'X-Data-Source': auth.ok ? source : `${source}; public`,
+          },
+        });
+      }
+      if (SECRET_RESOURCES.has(key)) {
+        const auth = await verifyAdminRequest(env, request);
+        return new Response(JSON.stringify(auth.ok ? data : redactSecrets(data)), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            // Never cached anywhere: the admin's copy carries the keys.
+            'Cache-Control': 'private, no-store',
+            'X-Data-Source': auth.ok ? source : `${source}; redacted`,
+          },
+        });
+      }
       return new Response(JSON.stringify(data), {
         status: 200,
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60', 'X-Data-Source': source },
@@ -350,6 +418,22 @@ export async function onRequest(context: { request: Request; env: Record<string,
       const body = await request.json().catch(() => null);
       if (body === null) {
         return createErrorResponse('Request body must be valid JSON.', 400);
+      }
+      if (key === 'image-catalog') {
+        const dataKV = env.DATA_KV_F ?? env.DATA_KV;
+        if (!dataKV || typeof dataKV.put !== 'function') {
+          return createErrorResponse('Image catalogue storage requires the site KV binding.', 503);
+        }
+        try {
+          await dataKV.put(key, JSON.stringify(body));
+        } catch (error) {
+          console.error('[Cloudflare Function] Failed to save image catalogue to KV:', error);
+          return createErrorResponse('Could not save the image catalogue to site KV.', 503);
+        }
+        return new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
       }
       await saveStoredData(key, body, env);
       return new Response(JSON.stringify(body), {
